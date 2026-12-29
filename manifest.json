@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "vutamo Appearance",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "vutamo Appearance",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
@@ -19,6 +19,7 @@
     "https://suggestqueries.google.com/*",
     "https://ipwho.is/*",
     "https://api.open-meteo.com/*",
-    "https://geocoding-api.open-meteo.com/*"
+    "https://geocoding-api.open-meteo.com/*",
+    "https://api.aladhan.com/*"
   ]
 }

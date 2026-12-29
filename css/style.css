@@ -1,3 +1,8 @@
+:root {
+  --vutamo-accent-rgb: 147, 206, 224;
+  --vutamo-accent-secondary-rgb: 186, 228, 238;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -1019,7 +1024,8 @@ a,
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 12px;
-  padding: 0 10px 0 18px;
+  padding-block: 0;
+  padding-inline: 7px 10px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: text;
@@ -2348,17 +2354,166 @@ a,
   color: #ef4444;
 }
 
+.vutamo-toast i.fa-mosque {
+  color: rgb(var(--vutamo-accent-rgb));
+  transition: color 0.35s ease;
+}
+
 /* Pre-Paint & Live Interface Visibility Controls (v3.1.0) */
 html.hide-topbar .google-bar,
 html.hide-clock #clock-time,
+html.hide-clock #analog-clock,
 html.hide-date #clock-date-group,
 html.hide-weather #weather-wrapper,
 html.hide-clock.hide-date.hide-weather .clock-wrapper,
 html.hide-search #search-form,
 html.hide-shortcuts #shortcuts-section,
 html.hide-quran #quran-verse-section,
+html.hide-prayer #prayer-dock,
 html.hide-greeting #bottom-left-greeting {
   display: none !important;
+}
+
+/* Analog 3-Hand Clock Styling */
+.analog-clock {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  margin-bottom: 4px;
+  user-select: none;
+}
+
+html.clock-analog #clock-time {
+  display: none !important;
+}
+
+html.clock-analog:not(.hide-clock) #analog-clock {
+  display: flex;
+}
+
+.analog-clock-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.analog-face-bg {
+  fill: transparent;
+}
+
+.analog-dial-layer {
+  display: none;
+}
+
+.analog-clock.dial-numbers .dial-layer-numbers,
+.analog-clock.dial-ticks .dial-layer-ticks,
+.analog-clock.dial-cardinal .dial-layer-cardinal {
+  display: block;
+}
+
+.analog-dial-number {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  fill: rgba(255, 255, 255, 0.92);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.analog-dial-number.is-cardinal {
+  font-size: 16.5px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+
+.analog-tick-hour {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+
+.analog-tick-hour.is-cardinal {
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.analog-tick-minute {
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.analog-tick-cardinal {
+  stroke: #ffffff;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.analog-hand {
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.analog-hand-hour {
+  stroke: #ffffff;
+  stroke-width: 5.2;
+}
+
+.analog-hand-minute {
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 3.6;
+}
+
+.analog-hand-second {
+  stroke: rgb(var(--vutamo-accent-rgb));
+  stroke-width: 1.8;
+  transition: stroke 0.35s ease;
+}
+
+.analog-hub-outer {
+  fill: #ffffff;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.analog-hub-second {
+  fill: rgb(var(--vutamo-accent-rgb));
+  transition: fill 0.35s ease;
+}
+
+.analog-hub-inner {
+  fill: #14161c;
+}
+
+.analog-clock.no-seconds .analog-second-group {
+  display: none;
+}
+
+.clock-mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clock-mode-options.hidden {
+  display: none;
+}
+
+.dial-style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 4px;
 }
 
 html.hide-clock #clock-date-group,
@@ -2412,7 +2567,7 @@ html.hide-clock.hide-date.hide-weather.hide-search.hide-shortcuts #quran-verse-s
   gap: 5px;
   height: 34px;
   padding: 0 9px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #ffffff;
@@ -2591,6 +2746,373 @@ html.quran-size-lg .quran-verse-text {
   -webkit-user-select: none;
 }
 
+/* Bottom-Center Pull-Up Prayer & Iqama Dock (v3.2.0) */
+.prayer-dock {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.prayer-dock-tab {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 18px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-radius: 16px 16px 0 0;
+  background: rgba(18, 20, 26, 0.72);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: none;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: 'Poppins', 'Noto Kufi Arabic', -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 -6px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, height 0.2s ease;
+}
+
+.prayer-dock-tab:hover,
+.prayer-dock-tab.active {
+  background: rgba(24, 28, 36, 0.88);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+}
+
+.prayer-tab-icon {
+  font-size: 13px;
+  color: rgb(var(--vutamo-accent-rgb));
+  transition: color 0.35s ease;
+}
+
+.prayer-tab-sep {
+  opacity: 0.45;
+}
+
+.prayer-tab-countdown {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+
+.prayer-tab-chevron {
+  font-size: 10px;
+  opacity: 0.72;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.prayer-dock-tab.active .prayer-tab-chevron {
+  transform: rotate(180deg);
+}
+
+.prayer-panel {
+  pointer-events: auto;
+  width: min(820px, calc(100vw - 32px));
+  margin-bottom: 10px;
+  background: rgba(18, 20, 26, 0.9);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  padding: 14px 16px 15px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prayer-panel.open {
+  display: flex;
+  animation: prayerSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes prayerSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.prayer-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prayer-panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.prayer-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prayer-panel-title i {
+  color: rgb(var(--vutamo-accent-rgb));
+  font-size: 14px;
+  transition: color 0.35s ease;
+}
+
+.prayer-panel-city {
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  padding: 2px 10px;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prayer-panel-header-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+
+.prayer-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.prayer-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.prayer-countdown-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(var(--vutamo-accent-rgb), 0.12);
+  border: 1px solid rgba(var(--vutamo-accent-rgb), 0.28);
+  border-radius: 9999px;
+  padding: 5px 13px;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.prayer-countdown-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prayer-countdown-label {
+  font-size: 11px;
+  color: rgba(var(--vutamo-accent-rgb), 0.9);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.35s ease;
+}
+
+.prayer-countdown-dot {
+  font-size: 10px;
+  color: rgba(var(--vutamo-accent-rgb), 0.5);
+}
+
+.prayer-countdown-name {
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.prayer-countdown-timer {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--vutamo-accent-rgb));
+  letter-spacing: 0.4px;
+  transition: color 0.35s ease;
+}
+
+.prayer-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .prayer-list {
+    grid-template-columns: repeat(5, minmax(134px, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+}
+
+.prayer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.prayer-row:hover {
+  background: rgba(255, 255, 255, 0.085);
+}
+
+.prayer-row.is-next {
+  background: rgba(var(--vutamo-accent-rgb), 0.14);
+  border-color: rgba(var(--vutamo-accent-rgb), 0.44);
+  box-shadow: 0 4px 18px rgba(var(--vutamo-accent-rgb), 0.1);
+}
+
+.prayer-row-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.prayer-row-name i {
+  font-size: 12px;
+  opacity: 0.72;
+  width: 15px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.prayer-row.is-next .prayer-row-name {
+  color: rgb(var(--vutamo-accent-rgb));
+  border-bottom-color: rgba(var(--vutamo-accent-rgb), 0.24);
+}
+
+.prayer-row.is-next .prayer-row-name i {
+  opacity: 1;
+}
+
+.prayer-row-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prayer-row-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.prayer-metric-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.52);
+  white-space: nowrap;
+}
+
+.prayer-metric-iqama-label {
+  color: rgba(var(--vutamo-accent-secondary-rgb), 0.78);
+  transition: color 0.35s ease;
+}
+
+.prayer-row-time {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+}
+
+.prayer-row-iqama {
+  color: rgb(var(--vutamo-accent-secondary-rgb));
+  font-weight: 600;
+  transition: color 0.35s ease;
+}
+
+/* Settings Select & Test Sound Row */
+.vutamo-select {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 12.5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.vutamo-select option {
+  background: #181a20;
+  color: #ffffff;
+}
+
+.prayer-test-row {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-prayer-test {
+  padding: 7px 6px;
+  font-size: 11.5px;
+  gap: 5px;
+}
+
+.btn-prayer-test i {
+  font-size: 10px;
+}
+
 /* Settings Drawer New Controls (Language Grid, Dimmer, Weather City - v3.1.0) */
 .setting-sub-control-flat {
   border-top: none;
@@ -2733,10 +3255,6 @@ html[dir="rtl"] .shortcut-dropdown-btn {
   text-align: right;
 }
 
-html[dir="rtl"] .search-bar {
-  padding: 0 10px 0 10px;
-}
-
 html[dir="rtl"] .vutamo-slider:before {
   left: auto;
   right: 2px;
@@ -2870,6 +3388,11 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
 
   .clock-time {
     font-size: clamp(4.5rem, 13.5vw, 7.25rem);
+  }
+
+  .analog-clock {
+    width: 162px;
+    height: 162px;
   }
 
   .clock-time.has-seconds {
@@ -3042,6 +3565,11 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
     max-width: 100%;
   }
 
+  .analog-clock {
+    width: 148px;
+    height: 148px;
+  }
+
   .clock-time.has-seconds {
     font-size: clamp(2.85rem, 13.5vw, 4.1rem);
     letter-spacing: -1px;
@@ -3082,7 +3610,8 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
 
   .search-bar {
     height: 48px;
-    padding: 0 8px 0 14px;
+    padding-block: 0;
+    padding-inline: 6px 8px;
     border-radius: 14px;
   }
 
@@ -3189,9 +3718,9 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
     padding: 8px 18px;
   }
 
-  /* Non-Overlapping Mobile Footer (Greeting + Branding Left, Settings Right) */
+  /* Non-Overlapping Mobile Footer (Greeting + Branding Left, Settings Right, Prayer Tab Bottom-Center) */
   .bottom-left-greeting {
-    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
     left: max(16px, env(safe-area-inset-left, 0px));
     right: calc(70px + env(safe-area-inset-right, 0px));
   }
@@ -3205,7 +3734,7 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
   }
 
   .bottom-branding {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
     left: max(16px, env(safe-area-inset-left, 0px));
     right: auto;
   }
@@ -3225,11 +3754,53 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
   }
 
   .settings-trigger-btn {
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
     right: max(16px, env(safe-area-inset-right, 0px));
     width: 42px;
     height: 42px;
     font-size: 16px;
+  }
+
+  .prayer-dock-tab {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .prayer-panel {
+    width: calc(100vw - 20px);
+    max-width: 680px;
+    padding: 12px 12px 13px;
+    gap: 10px;
+  }
+
+  .prayer-panel-header {
+    gap: 8px;
+  }
+
+  .prayer-panel-header-end {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .prayer-countdown-banner {
+    flex: 1;
+    justify-content: space-between;
+    padding: 5px 11px;
+  }
+
+  .prayer-list {
+    grid-template-columns: repeat(5, minmax(122px, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .vutamo-select {
+    font-size: 16px;
+    height: 42px;
   }
 
   /* Full-Screen Responsive Settings Drawer */
@@ -3272,7 +3843,7 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
 
   /* Toast Positioned Safely Above Mobile Footer */
   .vutamo-toast {
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     max-width: calc(100vw - 32px);
     width: max-content;
     padding: 10px 14px;
@@ -3287,6 +3858,11 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
 @media (max-width: 360px) {
   .clock-time {
     font-size: clamp(3.1rem, 16vw, 3.7rem);
+  }
+
+  .analog-clock {
+    width: 132px;
+    height: 132px;
   }
 
   .clock-time.has-seconds {
@@ -3336,6 +3912,11 @@ html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
 
   .clock-time {
     font-size: clamp(2.75rem, 14dvh, 4.5rem);
+  }
+
+  .analog-clock {
+    width: 108px;
+    height: 108px;
   }
 
   .clock-time.has-seconds {

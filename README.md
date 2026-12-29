@@ -20,9 +20,11 @@
 >
 > **Live Weather & Geolocation:** Automatic IP-based or manual city weather via Open-Meteo API with °C / °F toggle and intelligent 30-minute caching.
 >
-> **Smart Digital Clock, Hijri Date & Typewriter Greeting:** Customizable 12h/24h clock with optional seconds counter, Gregorian / Hijri / Both calendars, and localized typewriter greeting.
+> **Smart Digital & Analog 3-Hand Clock, Hijri Date & Typewriter Greeting:** Switch between Digital (12h/24h + optional seconds) and Analog 3-hand clock (smooth sweeping optional seconds hand + 4 dial styles: Numbers 1–12, Ticks, 3·6·9·12, or None), plus Gregorian / Hijri / Both calendars and localized typewriter greeting.
 >
 > **Appearance Settings & Backup:** Dedicated sidebar for custom image/video backgrounds, blur & background dimmer slider (`0%–70%`), 7 interface languages (English, Arabic with RTL, Spanish, French, German, Chinese, Japanese), full element visibility toggles, and JSON Export / Import backup.
+>
+> **Prayer Times & Iqama System (Adaptive Theme Accent):** Bottom pull-up horizontal frosted-glass prayer dock synced automatically with your selected city via Aladhan API, displaying all five Adhan and Iqama times side-by-side with live countdowns, dynamic accent colors extracted automatically from your active video or image wallpaper, plus customizable Adhan chime, 5/10/15-minute pre-Iqama reminder, and calm Iqama voice reminder.
 >
 > **Quranic Verse Display:** Verified Arabic Quranic verses below shortcuts (always preserved in Arabic across all languages) with Every-Tab / Daily modes and S/M/L font size options.
 >
@@ -41,6 +43,7 @@
 
 | Version | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Release&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Description | Download |
 | :---: | :---: | :--- | :---: |
+| `v3.2.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Horizontal bottom pull-up Prayer Times & Iqama dock synced to your city via Aladhan API with Adhan chime, 5/10/15-min pre-Iqama reminder, and calm Iqama voice alert; dynamic adaptive accent colors extracted from active video or custom uploaded image/video backgrounds; Analog 3-hand clock (seconds toggle + Numbers/Ticks/3·6·9·12/None dials); and search bar alignment polish | [v3.2.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v3.2.0.zip) |
 | `v3.1.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Background dimmer, Hijri date, Quran mode & font size, Gemini/NotebookLM/AI Studio apps, drag-and-drop shortcuts, search engine switcher, °C/°F & manual city weather, JSON backup/restore, and 7 UI languages (AR/EN/ES/FR/DE/ZH/JA) | [v3.1.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v3.1.0.zip) |
 | `v3.0.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Full interface visibility controls (Top Bar, Clock, Date, Weather, Search, Shortcuts, Quranic Verse, Greeting), rotating verified Quranic verses below shortcuts, and completely hidden scrollbars | [v3.0.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v3.0.0.zip) |
 | `v2.2.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Add Google Flow to the Google Apps menu, update Google Translate to its new logo, and add full mobile & touch responsiveness | [v2.2.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v2.2.0.zip) |

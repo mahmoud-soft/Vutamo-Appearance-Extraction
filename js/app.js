@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupThemeFavicon();
 
   // -------------------------------------------------------------
-  // Vutamo Appearance Settings (v3.1.0)
+  // Vutamo Appearance Settings (v3.2.0)
   // -------------------------------------------------------------
   const STORAGE_KEY_VUTAMO_SETTINGS = 'vutamo_appearance_settings';
   const DB_NAME = 'vutamo_db';
@@ -28,8 +28,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const vutamoSettings = {
     language: 'en',              // 'en' | 'ar' | 'es' | 'fr' | 'de' | 'zh' | 'ja'
+    clockStyle: 'digital',       // 'digital' | 'analog'
     clockFormat: '12h',          // '12h' | '24h'
-    showSeconds: false,          // true | false
+    showSeconds: false,          // true | false (digital clock)
+    analogShowSeconds: true,     // true | false (analog seconds hand)
+    clockDialStyle: 'numbers',   // 'numbers' | 'ticks' | 'cardinal' | 'none'
     dateCalendar: 'gregorian',   // 'gregorian' | 'hijri' | 'both'
     bgBlurEnabled: false,        // true | false
     bgBlurAmount: 8,             // 2 to 24 (px)
@@ -40,6 +43,13 @@ document.addEventListener('DOMContentLoaded', () => {
     weatherUnit: 'C',            // 'C' | 'F'
     weatherLocationMode: 'auto', // 'auto' | 'manual'
     weatherManualCity: '',       // string
+    prayerMethod: 4,             // Aladhan method ID (4 = Umm Al-Qura Makkah)
+    prayerIqamaPreset: 'standard', // 'standard' | '10' | '15' | '20' | '25'
+    prayerAdhanSound: true,      // true | false
+    prayerPreIqamaEnabled: true, // true | false
+    prayerPreIqamaMinutes: 5,    // 5 | 10 | 15
+    prayerIqamaSound: true,      // true | false
+    prayerIqamaVoice: true,      // true | false
     showTopBar: true,            // true | false
     showClock: true,             // true | false
     showDate: true,              // true | false
@@ -47,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showSearch: true,            // true | false
     showShortcuts: true,         // true | false
     showQuranVerse: true,        // true | false
+    showPrayerTimes: true,       // true | false
     showGreeting: true,          // true | false
     bgType: 'default',           // 'default' | 'image' | 'custom_video'
     bgName: 'Default Live Motion'
@@ -146,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Floating Toast Notification Helper
   let toastTimer = null;
-  function showToast(message, type = 'success') {
+  function showToast(message, type = 'success', duration = 2800) {
     const toast = document.getElementById('vutamo-toast');
     const msgEl = document.getElementById('vutamo-toast-msg');
     const iconEl = document.getElementById('vutamo-toast-icon');
@@ -156,6 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (iconEl) {
       if (type === 'error') {
         iconEl.className = 'fa-solid fa-circle-exclamation error';
+      } else if (type === 'prayer') {
+        iconEl.className = 'fa-solid fa-mosque';
       } else {
         iconEl.className = 'fa-solid fa-circle-check';
       }
@@ -164,11 +177,225 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
-    }, 2800);
+    }, duration);
   }
 
   // Active custom video object URL tracker (revoked when replaced or reset)
   let activeCustomVideoUrl = null;
+  const STORAGE_KEY_BG_ACCENT = 'vutamo_bg_accent';
+  const DEFAULT_BG_ACCENT = {
+    primary: [147, 206, 224],
+    secondary: [186, 228, 238]
+  };
+  let videoAccentTimers = [];
+
+  function clearVideoAccentTimers() {
+    videoAccentTimers.forEach(id => clearTimeout(id));
+    videoAccentTimers = [];
+  }
+
+  function rgbToHsl(r, g, b) {
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    const max = Math.max(rn, gn, bn);
+    const min = Math.min(rn, gn, bn);
+    const l = (max + min) / 2;
+    let h = 0;
+    let s = 0;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+      else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+      else h = ((rn - gn) / d + 4) / 6;
+    }
+    return [h * 360, s, l];
+  }
+
+  function hslToRgb(h, s, l) {
+    const hn = (((h % 360) + 360) % 360) / 360;
+    if (s === 0) {
+      const v = Math.round(l * 255);
+      return [v, v, v];
+    }
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const hue2rgb = (t) => {
+      let tn = t;
+      if (tn < 0) tn += 1;
+      if (tn > 1) tn -= 1;
+      if (tn < 1 / 6) return p + (q - p) * 6 * tn;
+      if (tn < 1 / 2) return q;
+      if (tn < 2 / 3) return p + (q - p) * (2 / 3 - tn) * 6;
+      return p;
+    };
+    return [
+      Math.round(hue2rgb(hn + 1 / 3) * 255),
+      Math.round(hue2rgb(hn) * 255),
+      Math.round(hue2rgb(hn - 1 / 3) * 255)
+    ];
+  }
+
+  function extractAccentFromImageData(data) {
+    if (!data || data.length < 4) return null;
+    const BUCKETS = 24;
+    const weights = new Array(BUCKETS).fill(0);
+    const sinSum = new Array(BUCKETS).fill(0);
+    const cosSum = new Array(BUCKETS).fill(0);
+    const satSum = new Array(BUCKETS).fill(0);
+    let visiblePixels = 0;
+    let totalPixels = 0;
+
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      totalPixels++;
+      const [h, s, l] = rgbToHsl(data[i], data[i + 1], data[i + 2]);
+      if (l < 0.08) continue;
+      visiblePixels++;
+      if (l > 0.94) continue;
+
+      const bucket = Math.floor((h / 360) * BUCKETS) % BUCKETS;
+      const w = (0.22 + s * 1.65) * (1 - Math.abs(l - 0.54) * 0.85);
+      const rad = (h * Math.PI) / 180;
+      weights[bucket] += w;
+      sinSum[bucket] += Math.sin(rad) * w;
+      cosSum[bucket] += Math.cos(rad) * w;
+      satSum[bucket] += s * w;
+    }
+
+    // Ignore all-black intro frames so video fade-ins don't overwrite the palette
+    if (totalPixels === 0 || visiblePixels / totalPixels < 0.12) {
+      return null;
+    }
+
+    let bestBucket = 0;
+    let bestScore = -1;
+    for (let b = 0; b < BUCKETS; b++) {
+      const prev = (b + BUCKETS - 1) % BUCKETS;
+      const next = (b + 1) % BUCKETS;
+      const score = weights[b] + 0.45 * (weights[prev] + weights[next]);
+      if (score > bestScore) {
+        bestScore = score;
+        bestBucket = b;
+      }
+    }
+
+    if (bestScore <= 0) {
+      return { primary: [207, 215, 222], secondary: [226, 232, 240] };
+    }
+
+    const prev = (bestBucket + BUCKETS - 1) % BUCKETS;
+    const next = (bestBucket + 1) % BUCKETS;
+    const groupW = weights[bestBucket] + weights[prev] + weights[next];
+    const avgSin = (sinSum[bestBucket] + sinSum[prev] + sinSum[next]) / (groupW || 1);
+    const avgCos = (cosSum[bestBucket] + cosSum[prev] + cosSum[next]) / (groupW || 1);
+    const avgSat = (satSum[bestBucket] + satSum[prev] + satSum[next]) / (groupW || 1);
+
+    // Grayscale / monochrome wallpaper -> clean luminous pearl-silver accent
+    if (avgSat < 0.1) {
+      return { primary: [207, 215, 222], secondary: [226, 232, 240] };
+    }
+
+    const hue = ((Math.atan2(avgSin, avgCos) * 180) / Math.PI + 360) % 360;
+    const primarySat = Math.min(0.68, Math.max(0.36, avgSat * 1.15));
+    const secondarySat = Math.min(0.60, Math.max(0.30, primarySat * 0.88));
+    const primary = hslToRgb(hue, primarySat, 0.76);
+    const secondary = hslToRgb((hue + 24) % 360, secondarySat, 0.83);
+    return { primary, secondary };
+  }
+
+  function applyAdaptiveAccent(primary, secondary, bgKey = '', persist = true) {
+    if (!Array.isArray(primary) || primary.length !== 3) return;
+    const sec = (Array.isArray(secondary) && secondary.length === 3) ? secondary : primary;
+    const root = document.documentElement;
+    root.style.setProperty('--vutamo-accent-rgb', primary.join(', '));
+    root.style.setProperty('--vutamo-accent-secondary-rgb', sec.join(', '));
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY_BG_ACCENT, JSON.stringify({
+          primary,
+          secondary: sec,
+          bgKey
+        }));
+      } catch (_) { }
+    }
+  }
+
+  function applyCachedBgAccentIfMatching(bgKey) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_BG_ACCENT);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.bgKey === bgKey && Array.isArray(parsed.primary) && parsed.primary.length === 3) {
+        applyAdaptiveAccent(parsed.primary, parsed.secondary, bgKey, false);
+        return true;
+      }
+    } catch (_) { }
+    return false;
+  }
+
+  function extractAndApplyAccentFromMedia(mediaEl, bgKey) {
+    try {
+      if (!mediaEl) return false;
+      const w = mediaEl.videoWidth || mediaEl.naturalWidth || mediaEl.width || 0;
+      const h = mediaEl.videoHeight || mediaEl.naturalHeight || mediaEl.height || 0;
+      if (w === 0 || h === 0) return false;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 32;
+      canvas.height = 18;
+      const ctx = canvas.getContext && canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx || typeof ctx.drawImage !== 'function' || typeof ctx.getImageData !== 'function') return false;
+
+      ctx.drawImage(mediaEl, 0, 0, 32, 18);
+      const imageData = ctx.getImageData(0, 0, 32, 18);
+      const accent = extractAccentFromImageData(imageData && imageData.data);
+      if (!accent) return false;
+
+      applyAdaptiveAccent(accent.primary, accent.secondary, bgKey, true);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncAccentFromImageSrc(src, bgKey) {
+    if (!src) return;
+    if (applyCachedBgAccentIfMatching(bgKey)) return;
+    try {
+      const probe = new Image();
+      probe.onload = () => {
+        extractAndApplyAccentFromMedia(probe, bgKey);
+      };
+      probe.src = src;
+    } catch (_) { }
+  }
+
+  function scheduleVideoAccentExtraction(videoEl, bgKey) {
+    clearVideoAccentTimers();
+    if (!videoEl) return;
+    const tryExtract = () => {
+      if (videoEl.readyState >= 2) {
+        return extractAndApplyAccentFromMedia(videoEl, bgKey);
+      }
+      return false;
+    };
+
+    if (tryExtract()) return;
+
+    const onFrameReady = () => {
+      if (tryExtract()) {
+        clearVideoAccentTimers();
+      }
+    };
+    videoEl.addEventListener('loadeddata', onFrameReady, { once: true });
+    videoEl.addEventListener('canplay', onFrameReady, { once: true });
+
+    // Backup delayed samples in case a custom video starts with a black fade-in frame
+    videoAccentTimers.push(setTimeout(() => { tryExtract(); }, 500));
+    videoAccentTimers.push(setTimeout(() => { tryExtract(); }, 1500));
+  }
 
   function releaseCustomVideoUrl() {
     if (activeCustomVideoUrl) {
@@ -214,16 +441,24 @@ document.addEventListener('DOMContentLoaded', () => {
       video.playsInline = true;
       video.play().catch(() => {});
 
+      if (!applyCachedBgAccentIfMatching('default')) {
+        applyAdaptiveAccent(DEFAULT_BG_ACCENT.primary, DEFAULT_BG_ACCENT.secondary, 'default', false);
+      }
+      scheduleVideoAccentExtraction(video, 'default');
+
       if (statusText) statusText.textContent = 'Default Live Motion';
     } else if (bgType === 'image') {
       clearVideoElement(video);
+      clearVideoAccentTimers();
       let applied = false;
+      const imgBgKey = `image:${vutamoSettings.bgName || 'custom'}`;
 
       const cached = localStorage.getItem('vutamo_bg_cached_image');
       if (cached) {
         img.style.backgroundImage = `url("${cached}")`;
         img.classList.add('active');
         applied = true;
+        syncAccentFromImageSrc(cached, imgBgKey);
       }
       // Also verify/load high-resolution version from IndexedDB
       try {
@@ -232,6 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
           img.style.backgroundImage = `url("${stored.data}")`;
           img.classList.add('active');
           applied = true;
+          syncAccentFromImageSrc(stored.data, imgBgKey);
         }
       } catch (e) {
         console.warn('Could not load custom image from IndexedDB:', e);
@@ -245,6 +481,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (bgType === 'custom_video') {
       img.classList.remove('active');
       img.style.backgroundImage = '';
+      const vidBgKey = `video:${vutamoSettings.bgName || 'custom'}`;
+      applyCachedBgAccentIfMatching(vidBgKey);
       try {
         const stored = await getBgFromDB('custom_bg');
         if (stored && stored.blob) {
@@ -270,6 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
             URL.revokeObjectURL(previousUrl);
           }
           video.play().catch(() => {});
+          scheduleVideoAccentExtraction(video, vidBgKey);
         } else {
           await resetBackground(false);
           return;
@@ -287,6 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function resetBackground(notify = true) {
     releaseCustomVideoUrl();
+    clearVideoAccentTimers();
     const video = document.getElementById('bg-video');
     if (video) {
       video.onerror = null;
@@ -295,11 +535,13 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       localStorage.removeItem('vutamo_bg_type');
       localStorage.removeItem('vutamo_bg_cached_image');
+      localStorage.removeItem(STORAGE_KEY_BG_ACCENT);
       await clearBgFromDB('custom_bg');
     } catch (e) {
       console.warn('Error clearing background storage:', e);
     }
 
+    applyAdaptiveAccent(DEFAULT_BG_ACCENT.primary, DEFAULT_BG_ACCENT.secondary, 'default', false);
     vutamoSettings.bgType = 'default';
     vutamoSettings.bgName = 'Default Live Motion';
     saveVutamoSettings();
@@ -337,6 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { key: 'showSearch', hideClass: 'hide-search', toggleId: 'toggle-search-bar' },
     { key: 'showShortcuts', hideClass: 'hide-shortcuts', toggleId: 'toggle-shortcuts-section' },
     { key: 'showQuranVerse', hideClass: 'hide-quran', toggleId: 'toggle-quran-verse' },
+    { key: 'showPrayerTimes', hideClass: 'hide-prayer', toggleId: 'toggle-prayer-times' },
     { key: 'showGreeting', hideClass: 'hide-greeting', toggleId: 'toggle-greeting' }
   ];
 
@@ -372,6 +615,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (eMenu) eMenu.classList.remove('open');
       if (eBtn) eBtn.classList.remove('active');
     }
+
+    if (cleanupOpenUI && vutamoSettings.showPrayerTimes === false) {
+      const pPanel = document.getElementById('prayer-panel');
+      const pBtn = document.getElementById('btn-prayer-dock');
+      if (pPanel) pPanel.classList.remove('open');
+      if (pBtn) pBtn.classList.remove('active');
+    }
   }
 
   applyBackground();
@@ -389,6 +639,143 @@ document.addEventListener('DOMContentLoaded', () => {
   const clockTime = document.getElementById('clock-time');
   const clockDate = document.getElementById('clock-date');
   const clockDateHijri = document.getElementById('clock-date-hijri');
+  const analogClockEl = document.getElementById('analog-clock');
+  const analogDialNumbers = document.getElementById('analog-dial-numbers');
+  const analogDialTicks = document.getElementById('analog-dial-ticks');
+  const analogDialCardinal = document.getElementById('analog-dial-cardinal');
+  const analogHandHour = document.getElementById('analog-hand-hour');
+  const analogHandMinute = document.getElementById('analog-hand-minute');
+  const analogHandSecond = document.getElementById('analog-hand-second');
+  let analogRafId = null;
+
+  function buildAnalogDialMarkings() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const cx = 110;
+    const cy = 110;
+
+    if (analogDialNumbers && analogDialNumbers.childNodes && analogDialNumbers.childNodes.length === 0) {
+      for (let n = 1; n <= 12; n++) {
+        const angle = (n * 30 * Math.PI) / 180;
+        const r = 79;
+        const x = cx + r * Math.sin(angle);
+        const y = cy - r * Math.cos(angle);
+        const text = document.createElementNS ? document.createElementNS(SVG_NS, 'text') : document.createElement('text');
+        text.setAttribute('x', x.toFixed(2));
+        text.setAttribute('y', y.toFixed(2));
+        text.setAttribute('class', n % 3 === 0 ? 'analog-dial-number is-cardinal' : 'analog-dial-number');
+        text.textContent = String(n);
+        analogDialNumbers.appendChild(text);
+      }
+    }
+
+    if (analogDialTicks && analogDialTicks.childNodes && analogDialTicks.childNodes.length === 0) {
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6 * Math.PI) / 180;
+        const isHour = i % 5 === 0;
+        const isCardinal = i % 15 === 0;
+        const rOuter = 96;
+        const rInner = isCardinal ? 81 : (isHour ? 84 : 91);
+        const x1 = cx + rInner * Math.sin(angle);
+        const y1 = cy - rInner * Math.cos(angle);
+        const x2 = cx + rOuter * Math.sin(angle);
+        const y2 = cy - rOuter * Math.cos(angle);
+        const line = document.createElementNS ? document.createElementNS(SVG_NS, 'line') : document.createElement('line');
+        line.setAttribute('x1', x1.toFixed(2));
+        line.setAttribute('y1', y1.toFixed(2));
+        line.setAttribute('x2', x2.toFixed(2));
+        line.setAttribute('y2', y2.toFixed(2));
+        line.setAttribute('class', isHour ? (isCardinal ? 'analog-tick-hour is-cardinal' : 'analog-tick-hour') : 'analog-tick-minute');
+        analogDialTicks.appendChild(line);
+      }
+    }
+
+    if (analogDialCardinal && analogDialCardinal.childNodes && analogDialCardinal.childNodes.length === 0) {
+      [0, 90, 180, 270].forEach(deg => {
+        const angle = (deg * Math.PI) / 180;
+        const rInner = 80;
+        const rOuter = 96;
+        const x1 = cx + rInner * Math.sin(angle);
+        const y1 = cy - rInner * Math.cos(angle);
+        const x2 = cx + rOuter * Math.sin(angle);
+        const y2 = cy - rOuter * Math.cos(angle);
+        const line = document.createElementNS ? document.createElementNS(SVG_NS, 'line') : document.createElement('line');
+        line.setAttribute('x1', x1.toFixed(2));
+        line.setAttribute('y1', y1.toFixed(2));
+        line.setAttribute('x2', x2.toFixed(2));
+        line.setAttribute('y2', y2.toFixed(2));
+        line.setAttribute('class', 'analog-tick-cardinal');
+        analogDialCardinal.appendChild(line);
+      });
+    }
+  }
+
+  function updateAnalogHands(now = new Date()) {
+    const ms = now.getMilliseconds();
+    const sec = now.getSeconds() + ms / 1000;
+    const min = now.getMinutes() + sec / 60;
+    const hr = (now.getHours() % 12) + min / 60;
+
+    if (analogHandHour) {
+      analogHandHour.setAttribute('transform', `rotate(${(hr * 30).toFixed(2)} 110 110)`);
+    }
+    if (analogHandMinute) {
+      analogHandMinute.setAttribute('transform', `rotate(${(min * 6).toFixed(2)} 110 110)`);
+    }
+    if (analogHandSecond && vutamoSettings.analogShowSeconds !== false) {
+      analogHandSecond.setAttribute('transform', `rotate(${(sec * 6).toFixed(2)} 110 110)`);
+    }
+  }
+
+  function stopAnalogAnimation() {
+    if (analogRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(analogRafId);
+    }
+    analogRafId = null;
+  }
+
+  function startAnalogAnimationIfNeeded() {
+    stopAnalogAnimation();
+    const isAnalog = vutamoSettings.clockStyle === 'analog';
+    const wantsSweep = isAnalog && vutamoSettings.analogShowSeconds !== false && vutamoSettings.showClock !== false;
+    if (!wantsSweep || typeof requestAnimationFrame !== 'function' || document.hidden) return;
+
+    function tick() {
+      updateAnalogHands(new Date());
+      analogRafId = requestAnimationFrame(tick);
+    }
+    analogRafId = requestAnimationFrame(tick);
+  }
+
+  function applyClockStyleUI() {
+    const isAnalog = vutamoSettings.clockStyle === 'analog';
+    document.documentElement.classList.toggle('clock-analog', isAnalog);
+    if (analogClockEl) {
+      analogClockEl.classList.remove('dial-numbers', 'dial-ticks', 'dial-cardinal', 'dial-none');
+      const dial = ['numbers', 'ticks', 'cardinal', 'none'].includes(vutamoSettings.clockDialStyle)
+        ? vutamoSettings.clockDialStyle
+        : 'numbers';
+      analogClockEl.classList.add(`dial-${dial}`);
+      analogClockEl.classList.toggle('no-seconds', vutamoSettings.analogShowSeconds === false);
+    }
+    if (isAnalog) {
+      updateAnalogHands(new Date());
+    }
+    startAnalogAnimationIfNeeded();
+  }
+
+  buildAnalogDialMarkings();
+  applyClockStyleUI();
+
+  if (typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAnalogAnimation();
+      } else {
+        updateClock();
+        startAnalogAnimationIfNeeded();
+      }
+    });
+  }
 
   function formatGregorianDate(now, locale) {
     try {
@@ -460,6 +847,10 @@ document.addEventListener('DOMContentLoaded', () => {
         clockPeriod.textContent = period;
         clockPeriod.style.display = '';
       }
+    }
+
+    if (vutamoSettings.clockStyle === 'analog') {
+      updateAnalogHands(now);
     }
 
     const calMode = vutamoSettings.dateCalendar || 'gregorian';
@@ -787,6 +1178,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.stopPropagation();
       if (accountCard) accountCard.classList.remove('open');
       if (accountBtn) accountBtn.classList.remove('active');
+      closePrayerPanel();
       const isOpen = appsMenu.classList.toggle('open');
       appsBtn.classList.toggle('active', isOpen);
       if (!isOpen && isEditMode) {
@@ -803,6 +1195,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isEditMode) setEditMode(false);
       }
       if (appsBtn) appsBtn.classList.remove('active');
+      closePrayerPanel();
       const isOpen = accountCard.classList.toggle('open');
       accountBtn.classList.toggle('active', isOpen);
     });
@@ -989,6 +1382,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sDrawer && !sDrawer.contains(e.target) && e.target !== sBtn && !sBtn?.contains(e.target)) {
       if (typeof closeSettingsDrawer === 'function') closeSettingsDrawer();
     }
+    const pDock = document.getElementById('prayer-dock');
+    if (pDock && !pDock.contains(e.target)) {
+      closePrayerPanel();
+    }
   });
 
   // ESC key closes any open dropdown or modal
@@ -1007,6 +1404,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (eBtn) eBtn.classList.remove('active');
       const modal = document.getElementById('shortcut-modal-overlay');
       if (modal) modal.classList.remove('open');
+      closePrayerPanel();
       if (typeof closeSettingsDrawer === 'function') closeSettingsDrawer();
     }
   });
@@ -1860,6 +2258,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function fetchWeatherByCoords(lat, lon, city, mode, query) {
+    syncPrayerWithLocation(lat, lon, city, mode || 'auto', query || '');
     const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
     if (!weatherRes.ok) return null;
     const weatherData = await weatherRes.json();
@@ -1868,6 +2267,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const current = weatherData.current_weather;
     const weatherObj = {
       city,
+      lat,
+      lon,
       temp: current.temperature,
       code: current.weathercode,
       isDay: current.is_day === 1,
@@ -1937,7 +2338,11 @@ document.addEventListener('DOMContentLoaded', () => {
           (vutamoSettings.weatherLocationMode !== 'manual' || parsed.query === vutamoSettings.weatherManualCity);
         if (modeMatches) {
           renderWeatherUI(parsed);
-          if (Date.now() - parsed.timestamp > 30 * 60 * 1000) {
+          const hasCoords = typeof parsed.lat === 'number' && typeof parsed.lon === 'number';
+          if (hasCoords) {
+            syncPrayerWithLocation(parsed.lat, parsed.lon, parsed.city || '', parsed.mode || 'auto', parsed.query || '');
+          }
+          if (!hasCoords || Date.now() - parsed.timestamp > 30 * 60 * 1000) {
             fetchWeather();
           }
           return;
@@ -1949,7 +2354,703 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // -------------------------------------------------------------
+  // Prayer Times & Iqama System (Aladhan API Synced to City - v3.2.0)
+  // -------------------------------------------------------------
+  const STORAGE_KEY_PRAYER = 'vutamo_prayer_data';
+  const STORAGE_KEY_PRAYER_ALERTS = 'vutamo_prayer_alerts_fired';
+  const PRAYER_KEYS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  const PRAYER_I18N_KEYS = {
+    Fajr: 'prayerFajr',
+    Dhuhr: 'prayerDhuhr',
+    Asr: 'prayerAsr',
+    Maghrib: 'prayerMaghrib',
+    Isha: 'prayerIsha'
+  };
+  const PRAYER_ARABIC_NAMES = {
+    Fajr: 'الفجر',
+    Dhuhr: 'الظهر',
+    Asr: 'العصر',
+    Maghrib: 'المغرب',
+    Isha: 'العشاء'
+  };
+  const PRAYER_ICONS = {
+    Fajr: 'fa-regular fa-sun',
+    Dhuhr: 'fa-solid fa-sun',
+    Asr: 'fa-solid fa-cloud-sun',
+    Maghrib: 'fa-regular fa-moon',
+    Isha: 'fa-solid fa-moon'
+  };
+  const STANDARD_IQAMA_OFFSETS = {
+    Fajr: 20,
+    Dhuhr: 15,
+    Asr: 15,
+    Maghrib: 10,
+    Isha: 15
+  };
+
+  const prayerPanelEl = document.getElementById('prayer-panel');
+  const btnPrayerDock = document.getElementById('btn-prayer-dock');
+  const btnClosePrayer = document.getElementById('btn-close-prayer');
+  const prayerPanelCityEl = document.getElementById('prayer-panel-city');
+  const prayerCountdownLabelEl = document.getElementById('prayer-countdown-label');
+  const prayerCountdownNameEl = document.getElementById('prayer-countdown-name');
+  const prayerCountdownTimerEl = document.getElementById('prayer-countdown-timer');
+  const prayerListEl = document.getElementById('prayer-list');
+  const prayerTabNameEl = document.getElementById('prayer-tab-name');
+  const prayerTabCountdownEl = document.getElementById('prayer-tab-countdown');
+
+  let latestPrayerData = null;
+  let lastPrayerCoords = null;
+  let prayerFetchSeq = 0;
+  let prayerAudioCtx = null;
+  let prayerRenderedHighlightKey = null;
+
+  function closePrayerPanel() {
+    if (prayerPanelEl) prayerPanelEl.classList.remove('open');
+    if (btnPrayerDock) btnPrayerDock.classList.remove('active');
+  }
+
+  function togglePrayerPanel() {
+    if (!prayerPanelEl || !btnPrayerDock) return;
+    const willOpen = !prayerPanelEl.classList.contains('open');
+    if (willOpen) {
+      if (appsMenu) {
+        appsMenu.classList.remove('open');
+        if (isEditMode) setEditMode(false);
+      }
+      if (appsBtn) appsBtn.classList.remove('active');
+      if (accountCard) accountCard.classList.remove('open');
+      if (accountBtn) accountBtn.classList.remove('active');
+      const eMenu = document.getElementById('engine-menu');
+      const eBtn = document.getElementById('btn-engine-switcher');
+      if (eMenu) eMenu.classList.remove('open');
+      if (eBtn) eBtn.classList.remove('active');
+      if (typeof closeSettingsDrawer === 'function') closeSettingsDrawer();
+      renderPrayerList();
+      updatePrayerCountdownAndAlerts(new Date(), false);
+    }
+    prayerPanelEl.classList.toggle('open', willOpen);
+    btnPrayerDock.classList.toggle('active', willOpen);
+  }
+
+  if (btnPrayerDock) {
+    btnPrayerDock.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePrayerPanel();
+    });
+  }
+
+  if (btnClosePrayer) {
+    btnClosePrayer.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closePrayerPanel();
+    });
+  }
+
+  if (prayerPanelEl) {
+    prayerPanelEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
+  function getTodayDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function cleanAladhanTime(raw) {
+    const cleaned = String(raw || '').replace(/\s*\(.*\)/, '').trim();
+    const match = cleaned.match(/^(\d{1,2}):(\d{2})/);
+    if (!match) return null;
+    const h = parseInt(match[1], 10);
+    const m = parseInt(match[2], 10);
+    if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function getIqamaOffsetMinutes(prayerKey) {
+    const preset = String(vutamoSettings.prayerIqamaPreset || 'standard');
+    if (preset === 'standard') {
+      return STANDARD_IQAMA_OFFSETS[prayerKey] || 15;
+    }
+    const parsed = parseInt(preset, 10);
+    if (Number.isFinite(parsed) && parsed >= 5 && parsed <= 60) {
+      return parsed;
+    }
+    return STANDARD_IQAMA_OFFSETS[prayerKey] || 15;
+  }
+
+  function getPreIqamaMinutes() {
+    const mins = parseInt(vutamoSettings.prayerPreIqamaMinutes, 10);
+    return (mins === 5 || mins === 10 || mins === 15) ? mins : 5;
+  }
+
+  function formatPrayerTime(date) {
+    if (!date || Number.isNaN(date.getTime())) return '--:--';
+    const h24 = date.getHours();
+    const mins = String(date.getMinutes()).padStart(2, '0');
+    if (vutamoSettings.clockFormat === '24h') {
+      return `${String(h24).padStart(2, '0')}:${mins}`;
+    }
+    const period = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 || 12;
+    return `${h12}:${mins} ${period}`;
+  }
+
+  function buildPrayerSchedule(timings, now = new Date()) {
+    if (!timings) return null;
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const d = now.getDate();
+    const preMins = getPreIqamaMinutes();
+    const list = [];
+
+    for (const key of PRAYER_KEYS) {
+      const cleaned = cleanAladhanTime(timings[key]);
+      if (!cleaned) return null;
+      const [hh, mm] = cleaned.split(':').map(n => parseInt(n, 10));
+      const adhanDate = new Date(y, m, d, hh, mm, 0, 0);
+      const iqamaOffset = getIqamaOffsetMinutes(key);
+      const iqamaDate = new Date(adhanDate.getTime() + iqamaOffset * 60000);
+      const preIqamaDate = iqamaOffset > preMins
+        ? new Date(iqamaDate.getTime() - preMins * 60000)
+        : null;
+      list.push({
+        key,
+        adhanDate,
+        iqamaDate,
+        iqamaOffset,
+        preIqamaDate,
+        preMins
+      });
+    }
+    return list;
+  }
+
+  function getActivePrayerStatus(schedule, now = new Date()) {
+    if (!schedule || !schedule.length) return null;
+    const nowMs = now.getTime();
+
+    for (const item of schedule) {
+      if (nowMs >= item.adhanDate.getTime() && nowMs < item.iqamaDate.getTime()) {
+        return {
+          phase: 'iqama',
+          key: item.key,
+          targetDate: item.iqamaDate
+        };
+      }
+    }
+
+    for (const item of schedule) {
+      if (item.adhanDate.getTime() > nowMs) {
+        return {
+          phase: 'adhan',
+          key: item.key,
+          targetDate: item.adhanDate
+        };
+      }
+    }
+
+    const tomorrowFajr = new Date(schedule[0].adhanDate.getTime() + 24 * 60 * 60 * 1000);
+    return {
+      phase: 'adhan',
+      key: 'Fajr',
+      targetDate: tomorrowFajr
+    };
+  }
+
+  function formatCountdownParts(diffMs) {
+    const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const hh = String(hrs).padStart(2, '0');
+    const mm = String(mins).padStart(2, '0');
+    const ss = String(secs).padStart(2, '0');
+    return {
+      full: `${hh}:${mm}:${ss}`,
+      compact: hrs > 0 ? `${hh}:${mm}:${ss}` : `${mm}:${ss}`
+    };
+  }
+
+  // Soft Web Audio Chimes & Calm Spoken Arabic Reminder ("قوم فز صلّي")
+  function getPrayerAudioContext() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!prayerAudioCtx) {
+        prayerAudioCtx = new AudioCtx();
+      }
+      if (prayerAudioCtx.state === 'suspended' && typeof prayerAudioCtx.resume === 'function') {
+        prayerAudioCtx.resume().catch(() => {});
+      }
+      return prayerAudioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function scheduleCalmTone(ctx, freq, startOffset, duration, peakGain = 0.12, type = 'sine') {
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const oscHarmonic = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1600, now);
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    oscHarmonic.type = 'triangle';
+    oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+    const harmGain = ctx.createGain();
+    harmGain.gain.setValueAtTime(0.18, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peakGain, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(filter);
+    oscHarmonic.connect(harmGain);
+    harmGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    oscHarmonic.start(now);
+    osc.stop(now + duration + 0.05);
+    oscHarmonic.stop(now + duration + 0.05);
+  }
+
+  function playAdhanChime() {
+    const ctx = getPrayerAudioContext();
+    if (!ctx) return;
+    // Serene Hijaz-inspired spiritual melody (D4, Eb4, F#4, G4, A4, F#4, D4)
+    const notes = [
+      { f: 293.66, t: 0.0, d: 0.95, g: 0.13 },
+      { f: 311.13, t: 0.55, d: 0.85, g: 0.12 },
+      { f: 369.99, t: 1.05, d: 1.0, g: 0.14 },
+      { f: 392.00, t: 1.65, d: 0.95, g: 0.13 },
+      { f: 440.00, t: 2.20, d: 1.15, g: 0.14 },
+      { f: 369.99, t: 2.95, d: 0.95, g: 0.11 },
+      { f: 293.66, t: 3.55, d: 1.45, g: 0.12 }
+    ];
+    notes.forEach(n => scheduleCalmTone(ctx, n.f, n.t, n.d, n.g, 'sine'));
+  }
+
+  function playPreIqamaChime() {
+    const ctx = getPrayerAudioContext();
+    if (!ctx) return;
+    // Gentle two-step calm bell reminder (G4 -> B4 -> D5)
+    scheduleCalmTone(ctx, 392.00, 0.0, 1.0, 0.11, 'sine');
+    scheduleCalmTone(ctx, 493.88, 0.42, 1.1, 0.11, 'sine');
+    scheduleCalmTone(ctx, 587.33, 0.88, 1.4, 0.10, 'sine');
+  }
+
+  function playIqamaChime() {
+    const ctx = getPrayerAudioContext();
+    if (!ctx) return;
+    // Warm, comforting peaceful chord swell (C4 -> G4 -> D5 -> E5)
+    scheduleCalmTone(ctx, 261.63, 0.0, 1.8, 0.10, 'sine');
+    scheduleCalmTone(ctx, 392.00, 0.28, 1.8, 0.10, 'sine');
+    scheduleCalmTone(ctx, 587.33, 0.56, 1.8, 0.09, 'sine');
+    scheduleCalmTone(ctx, 659.25, 0.84, 2.1, 0.09, 'sine');
+  }
+
+  function speakCalmIqamaVoice(prayerKey) {
+    try {
+      if (typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+        return false;
+      }
+      const prayerAr = PRAYER_ARABIC_NAMES[prayerKey] || 'الصلاة';
+      const phrase = t('prayerVoiceIqamaText', { prayerAr });
+      window.speechSynthesis.cancel();
+
+      const utter = new window.SpeechSynthesisUtterance(phrase);
+      utter.lang = 'ar-SA';
+      utter.rate = 0.84;
+      utter.pitch = 0.95;
+      utter.volume = 0.88;
+
+      const voices = typeof window.speechSynthesis.getVoices === 'function'
+        ? window.speechSynthesis.getVoices()
+        : [];
+      if (Array.isArray(voices) && voices.length) {
+        const arabicVoice = voices.find(v => v && /^ar(-|_|$)/i.test(v.lang || ''));
+        if (arabicVoice) {
+          utter.voice = arabicVoice;
+        }
+      }
+
+      window.speechSynthesis.speak(utter);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function triggerIqamaAlert(prayerKey, isPreview = false) {
+    const soundOn = vutamoSettings.prayerIqamaSound !== false;
+    const voiceOn = vutamoSettings.prayerIqamaVoice !== false;
+    const playChime = isPreview ? (soundOn || !voiceOn) : soundOn;
+    const playVoice = isPreview ? (voiceOn || !soundOn) : voiceOn;
+
+    if (playChime) {
+      playIqamaChime();
+    }
+    if (playVoice) {
+      if (playChime) {
+        setTimeout(() => speakCalmIqamaVoice(prayerKey), 650);
+      } else {
+        speakCalmIqamaVoice(prayerKey);
+      }
+    }
+    const prayerLabel = t(PRAYER_I18N_KEYS[prayerKey] || 'prayerFajr');
+    showToast(t('prayerToastIqama', { prayer: prayerLabel }), 'prayer', 5500);
+  }
+
+  function loadFiredPrayerAlerts(todayKey) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_PRAYER_ALERTS);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return {};
+      const pruned = {};
+      Object.keys(parsed).forEach(k => {
+        if (k.startsWith(`${todayKey}:`)) {
+          pruned[k] = parsed[k];
+        }
+      });
+      return pruned;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function markPrayerAlertFired(alertKey, todayKey) {
+    try {
+      const map = loadFiredPrayerAlerts(todayKey);
+      map[alertKey] = Date.now();
+      localStorage.setItem(STORAGE_KEY_PRAYER_ALERTS, JSON.stringify(map));
+    } catch (_) { }
+  }
+
+  function checkAndFirePrayerAlerts(schedule, now = new Date()) {
+    if (!schedule || !schedule.length) return;
+    const todayKey = getTodayDateKey(now);
+    const nowMs = now.getTime();
+    const fired = loadFiredPrayerAlerts(todayKey);
+    const ALERT_WINDOW_MS = 30000;
+
+    for (const item of schedule) {
+      const prayerLabel = t(PRAYER_I18N_KEYS[item.key] || 'prayerFajr');
+
+      // 1. Adhan time alert
+      if (vutamoSettings.prayerAdhanSound !== false) {
+        const diff = nowMs - item.adhanDate.getTime();
+        const alertId = `${todayKey}:${item.key}:adhan`;
+        if (diff >= 0 && diff < ALERT_WINDOW_MS && !fired[alertId]) {
+          markPrayerAlertFired(alertId, todayKey);
+          playAdhanChime();
+          showToast(t('prayerToastAdhan', { prayer: prayerLabel }), 'prayer', 5500);
+        }
+      }
+
+      // 2. Pre-Iqama reminder (5 / 10 / 15 minutes before Iqama)
+      if (vutamoSettings.prayerPreIqamaEnabled !== false && item.preIqamaDate) {
+        const diff = nowMs - item.preIqamaDate.getTime();
+        const alertId = `${todayKey}:${item.key}:pre_iqama_${item.preMins}`;
+        if (diff >= 0 && diff < ALERT_WINDOW_MS && !fired[alertId]) {
+          markPrayerAlertFired(alertId, todayKey);
+          playPreIqamaChime();
+          showToast(t('prayerToastPreIqama', { mins: item.preMins, prayer: prayerLabel }), 'prayer', 5500);
+        }
+      }
+
+      // 3. Iqama time alert (calm chime + calm Arabic voice "قوم فز صلّي")
+      if (vutamoSettings.prayerIqamaSound !== false || vutamoSettings.prayerIqamaVoice !== false) {
+        const diff = nowMs - item.iqamaDate.getTime();
+        const alertId = `${todayKey}:${item.key}:iqama`;
+        if (diff >= 0 && diff < ALERT_WINDOW_MS && !fired[alertId]) {
+          markPrayerAlertFired(alertId, todayKey);
+          triggerIqamaAlert(item.key, false);
+        }
+      }
+    }
+  }
+
+  function renderPrayerList(highlightKey = null) {
+    if (!prayerListEl) return;
+    if (!latestPrayerData || !latestPrayerData.timings) {
+      prayerListEl.innerHTML = '';
+      if (prayerPanelCityEl) {
+        prayerPanelCityEl.textContent = (latestWeatherData && latestWeatherData.city) || t('weatherLoading');
+      }
+      return;
+    }
+
+    const now = new Date();
+    const schedule = buildPrayerSchedule(latestPrayerData.timings, now);
+    if (!schedule) return;
+
+    const status = highlightKey ? { key: highlightKey } : getActivePrayerStatus(schedule, now);
+    const activeKey = status ? status.key : null;
+    prayerRenderedHighlightKey = activeKey;
+
+    if (prayerPanelCityEl) {
+      prayerPanelCityEl.textContent = latestPrayerData.city || (latestWeatherData && latestWeatherData.city) || '';
+    }
+
+    prayerListEl.innerHTML = '';
+    const adhanColLabel = t('prayerAdhanCol');
+    const iqamaColLabel = t('prayerIqamaCol');
+
+    schedule.forEach(item => {
+      const row = document.createElement('div');
+      row.className = item.key === activeKey ? 'prayer-row is-next' : 'prayer-row';
+      row.dataset.prayer = item.key;
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'prayer-row-name';
+      const iconClass = PRAYER_ICONS[item.key] || 'fa-solid fa-mosque';
+      nameEl.innerHTML = `<i class="${iconClass}"></i><span>${t(PRAYER_I18N_KEYS[item.key])}</span>`;
+
+      const metricsEl = document.createElement('div');
+      metricsEl.className = 'prayer-row-metrics';
+
+      const adhanRow = document.createElement('div');
+      adhanRow.className = 'prayer-row-metric';
+      const adhanLbl = document.createElement('span');
+      adhanLbl.className = 'prayer-metric-label';
+      adhanLbl.textContent = adhanColLabel;
+      const adhanEl = document.createElement('span');
+      adhanEl.className = 'prayer-row-time';
+      adhanEl.setAttribute('dir', 'ltr');
+      adhanEl.textContent = formatPrayerTime(item.adhanDate);
+      adhanRow.appendChild(adhanLbl);
+      adhanRow.appendChild(adhanEl);
+
+      const iqamaRow = document.createElement('div');
+      iqamaRow.className = 'prayer-row-metric';
+      const iqamaLbl = document.createElement('span');
+      iqamaLbl.className = 'prayer-metric-label prayer-metric-iqama-label';
+      iqamaLbl.textContent = iqamaColLabel;
+      const iqamaEl = document.createElement('span');
+      iqamaEl.className = 'prayer-row-time prayer-row-iqama';
+      iqamaEl.setAttribute('dir', 'ltr');
+      iqamaEl.textContent = formatPrayerTime(item.iqamaDate);
+      iqamaRow.appendChild(iqamaLbl);
+      iqamaRow.appendChild(iqamaEl);
+
+      metricsEl.appendChild(adhanRow);
+      metricsEl.appendChild(iqamaRow);
+
+      row.appendChild(nameEl);
+      row.appendChild(metricsEl);
+      prayerListEl.appendChild(row);
+    });
+  }
+
+  function updatePrayerCountdownAndAlerts(now = new Date(), allowAlerts = true) {
+    if (!latestPrayerData || !latestPrayerData.timings) {
+      if (prayerTabNameEl) prayerTabNameEl.textContent = t('prayerLoading');
+      if (prayerTabCountdownEl) prayerTabCountdownEl.textContent = '--:--';
+      if (prayerCountdownNameEl) prayerCountdownNameEl.textContent = '--';
+      if (prayerCountdownTimerEl) prayerCountdownTimerEl.textContent = '--:--:--';
+      return;
+    }
+
+    // Midnight rollover: automatically re-fetch today's timings for active coordinates
+    const todayKey = getTodayDateKey(now);
+    if (latestPrayerData.dateKey && latestPrayerData.dateKey !== todayKey && lastPrayerCoords) {
+      fetchPrayerTimesForCoords(
+        lastPrayerCoords.lat,
+        lastPrayerCoords.lon,
+        lastPrayerCoords.city,
+        lastPrayerCoords.mode,
+        lastPrayerCoords.query,
+        true
+      );
+      return;
+    }
+
+    const schedule = buildPrayerSchedule(latestPrayerData.timings, now);
+    if (!schedule) return;
+
+    const status = getActivePrayerStatus(schedule, now);
+    if (!status) return;
+
+    const prayerLabel = t(PRAYER_I18N_KEYS[status.key] || 'prayerFajr');
+    const parts = formatCountdownParts(status.targetDate.getTime() - now.getTime());
+
+    if (prayerCountdownLabelEl) {
+      prayerCountdownLabelEl.textContent = status.phase === 'iqama' ? t('prayerNextIqama') : t('prayerNextAdhan');
+    }
+    if (prayerCountdownNameEl) {
+      prayerCountdownNameEl.textContent = prayerLabel;
+    }
+    if (prayerCountdownTimerEl) {
+      prayerCountdownTimerEl.textContent = parts.full;
+    }
+    if (prayerTabNameEl) {
+      prayerTabNameEl.textContent = status.phase === 'iqama'
+        ? `${t('prayerIqamaCol')} ${prayerLabel}`
+        : prayerLabel;
+    }
+    if (prayerTabCountdownEl) {
+      prayerTabCountdownEl.textContent = parts.compact;
+    }
+
+    if (prayerRenderedHighlightKey !== status.key) {
+      renderPrayerList(status.key);
+    }
+
+    if (allowAlerts) {
+      checkAndFirePrayerAlerts(schedule, now);
+    }
+  }
+
+  function renderPrayerUI() {
+    renderPrayerList();
+    updatePrayerCountdownAndAlerts(new Date(), false);
+  }
+
+  async function fetchPrayerTimesForCoords(lat, lon, city, mode, query, force = false) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || Number.isNaN(lat) || Number.isNaN(lon)) {
+      return null;
+    }
+    const today = new Date();
+    const dateKey = getTodayDateKey(today);
+    const method = parseInt(vutamoSettings.prayerMethod, 10) || 4;
+    const normMode = mode || (vutamoSettings.weatherLocationMode || 'auto');
+    const normQuery = query || (normMode === 'manual' ? (vutamoSettings.weatherManualCity || '') : '');
+
+    lastPrayerCoords = { lat, lon, city: city || '', mode: normMode, query: normQuery };
+
+    if (!force && latestPrayerData &&
+        latestPrayerData.dateKey === dateKey &&
+        latestPrayerData.method === method &&
+        Math.abs((latestPrayerData.lat || 0) - lat) < 0.02 &&
+        Math.abs((latestPrayerData.lon || 0) - lon) < 0.02) {
+      if (city && latestPrayerData.city !== city) {
+        latestPrayerData.city = city;
+        try { localStorage.setItem(STORAGE_KEY_PRAYER, JSON.stringify(latestPrayerData)); } catch (_) { }
+      }
+      renderPrayerUI();
+      return latestPrayerData;
+    }
+
+    const reqId = ++prayerFetchSeq;
+    try {
+      const dd = String(today.getDate()).padStart(2, '0');
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const yyyy = today.getFullYear();
+      const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&method=${method}`;
+      const res = await fetch(url);
+      if (!res.ok || reqId !== prayerFetchSeq) return null;
+      const json = await res.json();
+      if (reqId !== prayerFetchSeq) return null;
+
+      const rawTimings = json && json.data && json.data.timings;
+      if (!rawTimings) return null;
+
+      const timings = {};
+      for (const key of PRAYER_KEYS) {
+        const cleaned = cleanAladhanTime(rawTimings[key]);
+        if (!cleaned) return null;
+        timings[key] = cleaned;
+      }
+
+      const prayerObj = {
+        dateKey,
+        city: city || '',
+        lat,
+        lon,
+        method,
+        mode: normMode,
+        query: normQuery,
+        timings,
+        fetchedAt: Date.now()
+      };
+      latestPrayerData = prayerObj;
+      try {
+        localStorage.setItem(STORAGE_KEY_PRAYER, JSON.stringify(prayerObj));
+      } catch (_) { }
+      renderPrayerUI();
+      return prayerObj;
+    } catch (err) {
+      console.warn('Prayer times fetch error:', err);
+      return null;
+    }
+  }
+
+  function syncPrayerWithLocation(lat, lon, city, mode, query) {
+    fetchPrayerTimesForCoords(lat, lon, city, mode, query, false);
+  }
+
+  function initPrayerTimes() {
+    const todayKey = getTodayDateKey();
+    const method = parseInt(vutamoSettings.prayerMethod, 10) || 4;
+    const locMode = vutamoSettings.weatherLocationMode || 'auto';
+    const manualQuery = vutamoSettings.weatherManualCity || '';
+
+    try {
+      const cached = localStorage.getItem(STORAGE_KEY_PRAYER);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        const matchesToday = parsed && parsed.dateKey === todayKey && parsed.timings;
+        const matchesMethod = parsed && parsed.method === method;
+        const matchesLoc = parsed && (parsed.mode || 'auto') === locMode &&
+          (locMode !== 'manual' || parsed.query === manualQuery);
+        if (matchesToday && matchesMethod && matchesLoc) {
+          latestPrayerData = parsed;
+          if (typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
+            lastPrayerCoords = {
+              lat: parsed.lat,
+              lon: parsed.lon,
+              city: parsed.city || '',
+              mode: parsed.mode || 'auto',
+              query: parsed.query || ''
+            };
+          }
+          renderPrayerUI();
+          return;
+        }
+      }
+    } catch (_) { }
+
+    if (lastPrayerCoords) {
+      fetchPrayerTimesForCoords(
+        lastPrayerCoords.lat,
+        lastPrayerCoords.lon,
+        lastPrayerCoords.city,
+        lastPrayerCoords.mode,
+        lastPrayerCoords.query,
+        true
+      );
+    } else if (latestWeatherData && typeof latestWeatherData.lat === 'number' && typeof latestWeatherData.lon === 'number') {
+      fetchPrayerTimesForCoords(
+        latestWeatherData.lat,
+        latestWeatherData.lon,
+        latestWeatherData.city || '',
+        latestWeatherData.mode || locMode,
+        latestWeatherData.query || manualQuery,
+        true
+      );
+    } else {
+      renderPrayerUI();
+    }
+  }
+
+  initPrayerTimes();
   initWeather();
+  setInterval(() => updatePrayerCountdownAndAlerts(new Date(), true), 1000);
 
   // -------------------------------------------------------------
   // Bottom-Left Keyboard Typewriter Greeting (Localized - v3.1.0)
@@ -2026,6 +3127,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCloseSettings = document.getElementById('btn-close-settings');
 
   const languageBtns = document.querySelectorAll('#language-control .lang-btn');
+  const clockStyleBtns = document.querySelectorAll('#clock-style-control .segment-btn');
+  const digitalClockOptions = document.getElementById('digital-clock-options');
+  const analogClockOptions = document.getElementById('analog-clock-options');
+  const toggleAnalogSeconds = document.getElementById('toggle-analog-seconds');
+  const clockDialBtns = document.querySelectorAll('#clock-dial-control .segment-btn');
   const clockFormatBtns = document.querySelectorAll('#clock-format-control .segment-btn');
   const dateCalendarBtns = document.querySelectorAll('#date-calendar-control .segment-btn');
   const quranModeBtns = document.querySelectorAll('#quran-mode-control .segment-btn');
@@ -2035,6 +3141,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const weatherCityGroup = document.getElementById('weather-city-group');
   const inputWeatherCity = document.getElementById('input-weather-city');
   const btnApplyCity = document.getElementById('btn-apply-city');
+  const selectPrayerMethod = document.getElementById('select-prayer-method');
+  const prayerIqamaPresetBtns = document.querySelectorAll('#prayer-iqama-preset-control .segment-btn');
+  const togglePrayerAdhanSound = document.getElementById('toggle-prayer-adhan-sound');
+  const togglePrayerPreIqama = document.getElementById('toggle-prayer-pre-iqama');
+  const preIqamaMinsGroup = document.getElementById('pre-iqama-mins-group');
+  const prayerPreIqamaMinsBtns = document.querySelectorAll('#prayer-pre-iqama-mins-control .segment-btn');
+  const togglePrayerIqamaSound = document.getElementById('toggle-prayer-iqama-sound');
+  const togglePrayerIqamaVoice = document.getElementById('toggle-prayer-iqama-voice');
+  const btnTestAdhan = document.getElementById('btn-test-adhan');
+  const btnTestPreIqama = document.getElementById('btn-test-pre-iqama');
+  const btnTestIqama = document.getElementById('btn-test-iqama');
   const toggleClockSeconds = document.getElementById('toggle-clock-seconds');
   const toggleBgBlur = document.getElementById('toggle-bg-blur');
   const blurSliderGroup = document.getElementById('blur-slider-group');
@@ -2065,6 +3182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (appsBtn) appsBtn.classList.remove('active');
     if (accountCard) accountCard.classList.remove('open');
     if (accountBtn) accountBtn.classList.remove('active');
+    closePrayerPanel();
   }
 
   function closeSettingsDrawer() {
@@ -2131,6 +3249,7 @@ document.addEventListener('DOMContentLoaded', () => {
     applySearchEngineUI();
     updateClock();
     renderShortcuts();
+    renderPrayerUI();
     if (!latestWeatherData && weatherCityEl) {
       weatherCityEl.textContent = t('weatherLoading');
     }
@@ -2175,13 +3294,30 @@ document.addEventListener('DOMContentLoaded', () => {
       btnUploadVideo.classList.toggle('active', bgType === 'custom_video');
     }
 
-    // Clock format, seconds & date calendar
+    // Clock style, format, seconds, analog dial & date calendar
+    const clockStyle = vutamoSettings.clockStyle === 'analog' ? 'analog' : 'digital';
+    clockStyleBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.style === clockStyle);
+    });
+    if (digitalClockOptions) {
+      digitalClockOptions.classList.toggle('hidden', clockStyle === 'analog');
+    }
+    if (analogClockOptions) {
+      analogClockOptions.classList.toggle('hidden', clockStyle !== 'analog');
+    }
     clockFormatBtns.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.format === vutamoSettings.clockFormat);
     });
     if (toggleClockSeconds) {
       toggleClockSeconds.checked = !!vutamoSettings.showSeconds;
     }
+    if (toggleAnalogSeconds) {
+      toggleAnalogSeconds.checked = vutamoSettings.analogShowSeconds !== false;
+    }
+    const dialStyle = vutamoSettings.clockDialStyle || 'numbers';
+    clockDialBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.dial === dialStyle);
+    });
     dateCalendarBtns.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.calendar === (vutamoSettings.dateCalendar || 'gregorian'));
     });
@@ -2228,6 +3364,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (inputWeatherCity && vutamoSettings.weatherManualCity && document.activeElement !== inputWeatherCity) {
       inputWeatherCity.value = vutamoSettings.weatherManualCity;
+    }
+
+    // Prayer & Iqama settings
+    if (selectPrayerMethod) {
+      selectPrayerMethod.value = String(parseInt(vutamoSettings.prayerMethod, 10) || 4);
+    }
+    const iqamaPreset = String(vutamoSettings.prayerIqamaPreset || 'standard');
+    prayerIqamaPresetBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.iqama === iqamaPreset);
+    });
+    if (togglePrayerAdhanSound) {
+      togglePrayerAdhanSound.checked = vutamoSettings.prayerAdhanSound !== false;
+    }
+    const preEnabled = vutamoSettings.prayerPreIqamaEnabled !== false;
+    if (togglePrayerPreIqama) {
+      togglePrayerPreIqama.checked = preEnabled;
+    }
+    if (preIqamaMinsGroup) {
+      preIqamaMinsGroup.classList.toggle('hidden', !preEnabled);
+    }
+    const preMinsStr = String(getPreIqamaMinutes());
+    prayerPreIqamaMinsBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mins === preMinsStr);
+    });
+    if (togglePrayerIqamaSound) {
+      togglePrayerIqamaSound.checked = vutamoSettings.prayerIqamaSound !== false;
+    }
+    if (togglePrayerIqamaVoice) {
+      togglePrayerIqamaVoice.checked = vutamoSettings.prayerIqamaVoice !== false;
     }
 
     // Interface visibility toggles
@@ -2359,6 +3524,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const rawData = await readFileAsDataURL(file);
       const img = await loadImageElement(rawData);
+      extractAndApplyAccentFromMedia(img, `image:${file.name}`);
 
       let outputData = rawData;
       const isAnimatedOrSvg = file.type === 'image/gif' || file.type === 'image/svg+xml' || /\.(gif|svg)$/i.test(file.name || '');
@@ -2450,6 +3616,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         localStorage.removeItem('vutamo_bg_cached_image');
+        localStorage.removeItem(STORAGE_KEY_BG_ACCENT);
         localStorage.setItem('vutamo_bg_type', 'custom_video');
       } catch (storageErr) {
         console.warn('localStorage warning:', storageErr);
@@ -2511,6 +3678,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Clock style change (Digital vs Analog 3-Hands)
+  clockStyleBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const style = btn.dataset.style;
+      if (style && vutamoSettings.clockStyle !== style) {
+        vutamoSettings.clockStyle = style;
+        saveVutamoSettings();
+        applyClockStyleUI();
+        syncSettingsUI();
+        updateClock();
+      }
+    });
+  });
+
+  // Analog seconds hand toggle
+  if (toggleAnalogSeconds) {
+    toggleAnalogSeconds.addEventListener('change', () => {
+      vutamoSettings.analogShowSeconds = toggleAnalogSeconds.checked;
+      saveVutamoSettings();
+      applyClockStyleUI();
+      syncSettingsUI();
+    });
+  }
+
+  // Analog dial markings (numbers / ticks / cardinal 3·6·9·12 / none)
+  clockDialBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dial = btn.dataset.dial;
+      if (dial && vutamoSettings.clockDialStyle !== dial) {
+        vutamoSettings.clockDialStyle = dial;
+        saveVutamoSettings();
+        applyClockStyleUI();
+        syncSettingsUI();
+      }
+    });
+  });
+
   // Clock format change (12h vs 24h)
   clockFormatBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2520,6 +3724,7 @@ document.addEventListener('DOMContentLoaded', () => {
         saveVutamoSettings();
         syncSettingsUI();
         updateClock();
+        renderPrayerUI();
       }
     });
   });
@@ -2652,6 +3857,7 @@ document.addEventListener('DOMContentLoaded', () => {
       syncSettingsUI();
       if (loc === 'auto') {
         localStorage.removeItem(STORAGE_KEY_WEATHER);
+        localStorage.removeItem(STORAGE_KEY_PRAYER);
         fetchWeather();
       } else if (inputWeatherCity) {
         inputWeatherCity.focus();
@@ -2689,12 +3895,124 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Backup Export / Import JSON (v3.1.0)
+  // Prayer & Iqama Settings Event Listeners (v3.2.0)
+  if (selectPrayerMethod) {
+    selectPrayerMethod.addEventListener('change', () => {
+      const method = parseInt(selectPrayerMethod.value, 10) || 4;
+      vutamoSettings.prayerMethod = method;
+      saveVutamoSettings();
+      syncSettingsUI();
+      if (lastPrayerCoords) {
+        fetchPrayerTimesForCoords(
+          lastPrayerCoords.lat,
+          lastPrayerCoords.lon,
+          lastPrayerCoords.city,
+          lastPrayerCoords.mode,
+          lastPrayerCoords.query,
+          true
+        );
+      } else {
+        fetchWeather();
+      }
+    });
+  }
+
+  prayerIqamaPresetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.iqama;
+      if (preset && String(vutamoSettings.prayerIqamaPreset) !== preset) {
+        vutamoSettings.prayerIqamaPreset = preset;
+        saveVutamoSettings();
+        syncSettingsUI();
+        renderPrayerUI();
+      }
+    });
+  });
+
+  if (togglePrayerAdhanSound) {
+    togglePrayerAdhanSound.addEventListener('change', () => {
+      vutamoSettings.prayerAdhanSound = togglePrayerAdhanSound.checked;
+      saveVutamoSettings();
+      syncSettingsUI();
+    });
+  }
+
+  if (togglePrayerPreIqama) {
+    togglePrayerPreIqama.addEventListener('change', () => {
+      vutamoSettings.prayerPreIqamaEnabled = togglePrayerPreIqama.checked;
+      saveVutamoSettings();
+      syncSettingsUI();
+    });
+  }
+
+  prayerPreIqamaMinsBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mins = parseInt(btn.dataset.mins, 10);
+      if ((mins === 5 || mins === 10 || mins === 15) && vutamoSettings.prayerPreIqamaMinutes !== mins) {
+        vutamoSettings.prayerPreIqamaMinutes = mins;
+        saveVutamoSettings();
+        syncSettingsUI();
+      }
+    });
+  });
+
+  if (togglePrayerIqamaSound) {
+    togglePrayerIqamaSound.addEventListener('change', () => {
+      vutamoSettings.prayerIqamaSound = togglePrayerIqamaSound.checked;
+      saveVutamoSettings();
+      syncSettingsUI();
+    });
+  }
+
+  if (togglePrayerIqamaVoice) {
+    togglePrayerIqamaVoice.addEventListener('change', () => {
+      vutamoSettings.prayerIqamaVoice = togglePrayerIqamaVoice.checked;
+      saveVutamoSettings();
+      syncSettingsUI();
+    });
+  }
+
+  function getPreviewPrayerKey() {
+    if (latestPrayerData && latestPrayerData.timings) {
+      const sched = buildPrayerSchedule(latestPrayerData.timings, new Date());
+      const st = getActivePrayerStatus(sched, new Date());
+      if (st && st.key) return st.key;
+    }
+    return 'Dhuhr';
+  }
+
+  if (btnTestAdhan) {
+    btnTestAdhan.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const key = getPreviewPrayerKey();
+      playAdhanChime();
+      showToast(t('prayerToastAdhan', { prayer: t(PRAYER_I18N_KEYS[key]) }), 'prayer', 4500);
+    });
+  }
+
+  if (btnTestPreIqama) {
+    btnTestPreIqama.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const key = getPreviewPrayerKey();
+      playPreIqamaChime();
+      showToast(t('prayerToastPreIqama', { mins: getPreIqamaMinutes(), prayer: t(PRAYER_I18N_KEYS[key]) }), 'prayer', 4500);
+    });
+  }
+
+  if (btnTestIqama) {
+    btnTestIqama.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const key = getPreviewPrayerKey();
+      triggerIqamaAlert(key, true);
+    });
+  }
+
+  // Backup Export / Import JSON (v3.2.0)
   function exportBackupJSON() {
     try {
       const payload = {
         app: 'vutamo-appearance',
-        version: '3.1.0',
+        version: '3.2.0',
         exportedAt: new Date().toISOString(),
         settings: vutamoSettings,
         shortcuts: userShortcuts,
@@ -2760,12 +4078,14 @@ document.addEventListener('DOMContentLoaded', () => {
         applyBgBlur();
         applyBgDim();
         applyQuranFontSize();
+        applyClockStyleUI();
         applyInterfaceVisibility(true);
         restoreAppsOrder();
         loadUserProfile();
         refreshQuranVerseForMode();
         applyLanguage();
         syncSettingsUI();
+        initPrayerTimes();
         initWeather();
         showToast(t('backupImported'));
       } catch (err) {
@@ -2805,6 +4125,7 @@ document.addEventListener('DOMContentLoaded', () => {
       vutamoSettings[key] = toggleEl.checked;
       saveVutamoSettings();
       applyInterfaceVisibility(true);
+      if (key === 'showClock') startAnalogAnimationIfNeeded();
       syncSettingsUI();
     });
   });
@@ -2817,6 +4138,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       saveVutamoSettings();
       applyInterfaceVisibility(true);
+      startAnalogAnimationIfNeeded();
       syncSettingsUI();
       showToast(t('toastAllRestored'));
     });

@@ -358,6 +358,26 @@
         <span id="clock-seconds" class="clock-seconds" style="display: none;">:00</span>
         <span id="clock-period" class="clock-period">PM</span>
       </div>
+
+      <!-- Analog 3-Hand Clock (SVG Dial with Numbers / Ticks / Cardinal 3·6·9·12 / None) -->
+      <div class="analog-clock dial-numbers" id="analog-clock" dir="ltr" aria-label="Analog clock">
+        <svg class="analog-clock-svg" viewBox="0 0 220 220" width="180" height="180" role="img" aria-hidden="true">
+          <circle class="analog-face-bg" cx="110" cy="110" r="105"></circle>
+          <g class="analog-dial-layer dial-layer-numbers" id="analog-dial-numbers"></g>
+          <g class="analog-dial-layer dial-layer-ticks" id="analog-dial-ticks"></g>
+          <g class="analog-dial-layer dial-layer-cardinal" id="analog-dial-cardinal"></g>
+          <!-- Hands -->
+          <line class="analog-hand analog-hand-hour" id="analog-hand-hour" x1="110" y1="122" x2="110" y2="56"></line>
+          <line class="analog-hand analog-hand-minute" id="analog-hand-minute" x1="110" y1="124" x2="110" y2="34"></line>
+          <circle class="analog-hub-outer" cx="110" cy="110" r="5.2"></circle>
+          <g class="analog-second-group" id="analog-hand-second">
+            <line class="analog-hand analog-hand-second" x1="110" y1="130" x2="110" y2="25"></line>
+            <circle class="analog-hub-second" cx="110" cy="110" r="3.2"></circle>
+          </g>
+          <circle class="analog-hub-inner" cx="110" cy="110" r="1.6"></circle>
+        </svg>
+      </div>
+
       <div class="clock-date-group" id="clock-date-group">
         <div class="clock-date" id="clock-date">Friday, 2/10/2026</div>
         <div class="clock-date-hijri hidden" id="clock-date-hijri"></div>
@@ -485,6 +505,50 @@
   <!-- Bottom-Left Dynamic Greeting -->
   <div class="bottom-left-greeting" id="bottom-left-greeting">
     <span class="greeting-text" id="greeting-text"></span><span class="typewriter-cursor">|</span>
+  </div>
+
+  <!-- Bottom-Center Pull-Up Prayer & Iqama Dock (Horizontal Panel - v3.2.0) -->
+  <div class="prayer-dock" id="prayer-dock">
+    <!-- Horizontal Wide Prayer & Iqama Box (Rises from Bottom) -->
+    <div class="prayer-panel" id="prayer-panel" role="dialog" aria-label="Prayer times">
+      <div class="prayer-panel-header">
+        <div class="prayer-panel-title-wrap">
+          <div class="prayer-panel-title">
+            <i class="fa-solid fa-mosque"></i>
+            <span data-i18n="prayerTitle">Prayer &amp; Iqama</span>
+          </div>
+          <span class="prayer-panel-city" id="prayer-panel-city">...</span>
+        </div>
+
+        <div class="prayer-panel-header-end">
+          <div class="prayer-countdown-banner" id="prayer-countdown-banner">
+            <div class="prayer-countdown-meta">
+              <span class="prayer-countdown-label" id="prayer-countdown-label" data-i18n="prayerNextAdhan">Next Adhan</span>
+              <span class="prayer-countdown-dot">•</span>
+              <span class="prayer-countdown-name" id="prayer-countdown-name">--</span>
+            </div>
+            <span class="prayer-countdown-timer" id="prayer-countdown-timer" dir="ltr">--:--:--</span>
+          </div>
+
+          <button type="button" class="prayer-close-btn" id="btn-close-prayer" data-i18n-title="close"
+            data-i18n-aria="close" title="Close" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="prayer-list" id="prayer-list"></div>
+    </div>
+
+    <!-- Bottom Edge Tab Button ("نازل منها زر من تحت") -->
+    <button type="button" class="prayer-dock-tab" id="btn-prayer-dock" data-i18n-title="prayerTitle"
+      data-i18n-aria="prayerTitle" title="Prayer &amp; Iqama" aria-label="Prayer &amp; Iqama">
+      <i class="fa-solid fa-mosque prayer-tab-icon"></i>
+      <span class="prayer-tab-name" id="prayer-tab-name" data-i18n="prayerLoading">Loading prayers...</span>
+      <span class="prayer-tab-sep">•</span>
+      <span class="prayer-tab-countdown" id="prayer-tab-countdown" dir="ltr">--:--</span>
+      <i class="fa-solid fa-chevron-up prayer-tab-chevron"></i>
+    </button>
   </div>
 
   <!-- Settings Trigger Button (Above Branding) -->
@@ -623,34 +687,79 @@
         </div>
       </div>
 
-      <!-- Setting: Clock & Date (12h/24h, Seconds, Gregorian/Hijri/Both) -->
+      <!-- Setting: Clock & Date (Digital / Analog 3-Hands, Seconds, Dial Style, Gregorian/Hijri) -->
       <div class="setting-item">
         <div class="setting-info">
           <div class="setting-label">
             <i class="fa-regular fa-clock"></i>
             <span data-i18n="clockAndDate">Clock &amp; Date</span>
           </div>
+          <p class="setting-desc" data-i18n="clockStyle">Clock Style</p>
+        </div>
+        <div class="setting-segmented-control" id="clock-style-control">
+          <button type="button" class="segment-btn active" data-style="digital" data-i18n="clockDigital">Digital</button>
+          <button type="button" class="segment-btn" data-style="analog" data-i18n="clockAnalog">Analog</button>
+        </div>
+
+        <!-- Digital Clock Options -->
+        <div class="clock-mode-options" id="digital-clock-options">
+          <div class="setting-sub-divider"></div>
           <p class="setting-desc" data-i18n="clockFormatDesc">Choose 12-hour or 24-hour time system</p>
-        </div>
-        <div class="setting-segmented-control" id="clock-format-control">
-          <button type="button" class="segment-btn active" data-format="12h" data-i18n="hours12">12 Hours</button>
-          <button type="button" class="segment-btn" data-format="24h" data-i18n="hours24">24 Hours</button>
+          <div class="setting-segmented-control" id="clock-format-control">
+            <button type="button" class="segment-btn active" data-format="12h" data-i18n="hours12">12 Hours</button>
+            <button type="button" class="segment-btn" data-format="24h" data-i18n="hours24">24 Hours</button>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-stopwatch"></i>
+                <span data-i18n="showSeconds">Show Seconds</span>
+              </div>
+              <p class="setting-desc" data-i18n="showSecondsDesc">Display seconds in center clock</p>
+            </div>
+            <label class="vutamo-switch">
+              <input type="checkbox" id="toggle-clock-seconds">
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
         </div>
 
-        <div class="setting-sub-divider"></div>
+        <!-- Analog Clock Options (Seconds Hand & 4 Dial Styles) -->
+        <div class="clock-mode-options hidden" id="analog-clock-options">
+          <div class="setting-sub-divider"></div>
 
-        <div class="setting-row">
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-stopwatch"></i>
+                <span data-i18n="analogSeconds">Seconds Hand</span>
+              </div>
+              <p class="setting-desc" data-i18n="analogSecondsDesc">Show smooth sweeping seconds hand</p>
+            </div>
+            <label class="vutamo-switch">
+              <input type="checkbox" id="toggle-analog-seconds" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
           <div class="setting-info">
             <div class="setting-label">
-              <i class="fa-solid fa-stopwatch"></i>
-              <span data-i18n="showSeconds">Show Seconds</span>
+              <i class="fa-regular fa-compass"></i>
+              <span data-i18n="dialStyle">Dial Markings</span>
             </div>
-            <p class="setting-desc" data-i18n="showSecondsDesc">Display seconds in center clock</p>
+            <p class="setting-desc" data-i18n="dialStyleDesc">Choose numbers, ticks, 3·6·9·12, or none</p>
           </div>
-          <label class="vutamo-switch">
-            <input type="checkbox" id="toggle-clock-seconds">
-            <span class="vutamo-slider"></span>
-          </label>
+          <div class="dial-style-grid" id="clock-dial-control">
+            <button type="button" class="segment-btn active" data-dial="numbers" data-i18n="dialNumbers">Numbers</button>
+            <button type="button" class="segment-btn" data-dial="ticks" data-i18n="dialTicks">Ticks</button>
+            <button type="button" class="segment-btn" data-dial="cardinal" data-i18n="dialCardinal">3·6·9·12</button>
+            <button type="button" class="segment-btn" data-dial="none" data-i18n="dialNone">None</button>
+          </div>
         </div>
 
         <div class="setting-sub-divider"></div>
@@ -722,7 +831,131 @@
         </div>
       </div>
 
-      <!-- Setting: Interface Visibility (8 Elements - v3.1.0) -->
+      <!-- Setting: Prayer & Iqama Alerts (Aladhan API Synced to City - v3.2.0) -->
+      <div class="setting-item">
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-solid fa-mosque"></i>
+            <span data-i18n="prayerTitle">Prayer &amp; Iqama</span>
+          </div>
+          <p class="setting-desc" data-i18n="prayerSettingsDesc">Prayer timings follow your selected city</p>
+        </div>
+
+        <div class="setting-sub-label" data-i18n="prayerMethod">Calculation Method</div>
+        <select id="select-prayer-method" class="vutamo-select">
+          <option value="4" data-i18n="prayerMethodMakkah">Umm Al-Qura (Makkah)</option>
+          <option value="3" data-i18n="prayerMethodMwl">Muslim World League</option>
+          <option value="5" data-i18n="prayerMethodEgypt">Egyptian Authority</option>
+          <option value="16" data-i18n="prayerMethodDubai">Dubai / UAE</option>
+          <option value="8" data-i18n="prayerMethodGulf">Gulf Region</option>
+          <option value="2" data-i18n="prayerMethodIsna">ISNA (North America)</option>
+          <option value="1" data-i18n="prayerMethodKarachi">Karachi</option>
+        </select>
+
+        <div class="setting-sub-label" data-i18n="prayerIqamaDelay">Iqama After Adhan</div>
+        <div class="setting-segmented-control" id="prayer-iqama-preset-control">
+          <button type="button" class="segment-btn active" data-iqama="standard" data-i18n="prayerIqamaStd">Standard</button>
+          <button type="button" class="segment-btn" data-iqama="10">10m</button>
+          <button type="button" class="segment-btn" data-iqama="15">15m</button>
+          <button type="button" class="segment-btn" data-iqama="20">20m</button>
+          <button type="button" class="segment-btn" data-iqama="25">25m</button>
+        </div>
+
+        <div class="setting-sub-divider"></div>
+
+        <!-- Adhan Sound Toggle -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">
+              <i class="fa-solid fa-volume-high"></i>
+              <span data-i18n="prayerAdhanSound">Adhan Alert Sound</span>
+            </div>
+            <p class="setting-desc" data-i18n="prayerAdhanSoundDesc">Play a calm melodic chime at Adhan time</p>
+          </div>
+          <label class="vutamo-switch">
+            <input type="checkbox" id="toggle-prayer-adhan-sound" checked>
+            <span class="vutamo-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-sub-divider"></div>
+
+        <!-- Pre-Iqama Reminder Toggle & 5 / 10 / 15 min Selector -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">
+              <i class="fa-regular fa-bell"></i>
+              <span data-i18n="prayerPreIqama">Pre-Iqama Reminder</span>
+            </div>
+            <p class="setting-desc" data-i18n="prayerPreIqamaDesc">Calm alert before Iqama time</p>
+          </div>
+          <label class="vutamo-switch">
+            <input type="checkbox" id="toggle-prayer-pre-iqama" checked>
+            <span class="vutamo-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-sub-control setting-sub-control-flat" id="pre-iqama-mins-group">
+          <div class="setting-sub-label" data-i18n="prayerPreIqamaMins">Remind Before Iqama</div>
+          <div class="setting-segmented-control" id="prayer-pre-iqama-mins-control">
+            <button type="button" class="segment-btn active" data-mins="5" data-i18n="prayerMin5">5 min</button>
+            <button type="button" class="segment-btn" data-mins="10" data-i18n="prayerMin10">10 min</button>
+            <button type="button" class="segment-btn" data-mins="15" data-i18n="prayerMin15">15 min</button>
+          </div>
+        </div>
+
+        <div class="setting-sub-divider"></div>
+
+        <!-- Iqama Calm Alert & Calm Voice Reminder -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">
+              <i class="fa-solid fa-hands-praying"></i>
+              <span data-i18n="prayerIqamaAlert">Iqama Calm Alert</span>
+            </div>
+            <p class="setting-desc" data-i18n="prayerIqamaAlertDesc">Gentle chime when Iqama starts</p>
+          </div>
+          <label class="vutamo-switch">
+            <input type="checkbox" id="toggle-prayer-iqama-sound" checked>
+            <span class="vutamo-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">
+              <i class="fa-solid fa-microphone-lines"></i>
+              <span data-i18n="prayerIqamaVoice">Calm Voice Reminder</span>
+            </div>
+            <p class="setting-desc" data-i18n="prayerIqamaVoiceDesc">Gentle spoken reminder to rise and pray</p>
+          </div>
+          <label class="vutamo-switch">
+            <input type="checkbox" id="toggle-prayer-iqama-voice" checked>
+            <span class="vutamo-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-sub-divider"></div>
+
+        <!-- Preview Sound Buttons -->
+        <div class="setting-sub-label" data-i18n="prayerTestSounds">Preview Sounds</div>
+        <div class="prayer-test-row">
+          <button type="button" class="btn-bg-action btn-prayer-test" id="btn-test-adhan">
+            <i class="fa-solid fa-play"></i>
+            <span data-i18n="prayerTestAdhan">Adhan</span>
+          </button>
+          <button type="button" class="btn-bg-action btn-prayer-test" id="btn-test-pre-iqama">
+            <i class="fa-solid fa-play"></i>
+            <span data-i18n="prayerTestPreIqama">Pre-Iqama</span>
+          </button>
+          <button type="button" class="btn-bg-action btn-prayer-test" id="btn-test-iqama">
+            <i class="fa-solid fa-play"></i>
+            <span data-i18n="prayerTestIqama">Iqama</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Setting: Interface Visibility (9 Elements - v3.2.0) -->
       <div class="setting-item">
         <div class="setting-row">
           <div class="setting-info">
@@ -845,6 +1078,22 @@
             </div>
             <label class="vutamo-switch">
               <input type="checkbox" id="toggle-quran-verse" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-mosque"></i>
+                <span data-i18n="visPrayer">Prayer &amp; Iqama</span>
+              </div>
+              <p class="setting-desc" data-i18n="visPrayerDesc">Bottom prayer times drawer &amp; countdown</p>
+            </div>
+            <label class="vutamo-switch">
+              <input type="checkbox" id="toggle-prayer-times" checked>
               <span class="vutamo-slider"></span>
             </label>
           </div>

@@ -19,6 +19,7 @@
         if (s.showSearch === false) root.classList.add('hide-search');
         if (s.showShortcuts === false) root.classList.add('hide-shortcuts');
         if (s.showQuranVerse === false) root.classList.add('hide-quran');
+        if (s.showPrayerTimes === false) root.classList.add('hide-prayer');
         if (s.showGreeting === false) root.classList.add('hide-greeting');
 
         if (s.bgBlurEnabled && typeof s.bgBlurAmount === 'number') {
@@ -30,9 +31,24 @@
         if (s.quranFontSize === 'sm' || s.quranFontSize === 'lg') {
           root.classList.add('quran-size-' + s.quranFontSize);
         }
+        if (s.clockStyle === 'analog') {
+          root.classList.add('clock-analog');
+        }
         var lang = s.language || 'en';
         root.lang = lang;
         root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      }
+    }
+
+    // Pre-paint adaptive accent color extracted from active background (v3.2.0)
+    var rawAccent = localStorage.getItem('vutamo_bg_accent');
+    if (rawAccent) {
+      var a = JSON.parse(rawAccent);
+      if (a && Array.isArray(a.primary) && a.primary.length === 3) {
+        document.documentElement.style.setProperty('--vutamo-accent-rgb', a.primary.join(', '));
+      }
+      if (a && Array.isArray(a.secondary) && a.secondary.length === 3) {
+        document.documentElement.style.setProperty('--vutamo-accent-secondary-rgb', a.secondary.join(', '));
       }
     }
   } catch (e) { }
