@@ -41,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
     weatherLocationMode: 'auto', // 'auto' | 'manual'
     weatherManualCity: '',       // string
     showTopBar: true,            // true | false
-    showPomodoro: true,          // true | false
     showClock: true,             // true | false
     showDate: true,              // true | false
     showWeather: true,           // true | false
@@ -332,7 +331,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const VISIBILITY_ELEMENTS = [
     { key: 'showTopBar', hideClass: 'hide-topbar', toggleId: 'toggle-top-bar' },
-    { key: 'showPomodoro', hideClass: 'hide-pomodoro', toggleId: 'toggle-pomodoro' },
     { key: 'showClock', hideClass: 'hide-clock', toggleId: 'toggle-clock' },
     { key: 'showDate', hideClass: 'hide-date', toggleId: 'toggle-date' },
     { key: 'showWeather', hideClass: 'hide-weather', toggleId: 'toggle-weather' },
@@ -365,13 +363,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isEditMode) {
         setEditMode(false);
       }
-    }
-
-    if (cleanupOpenUI && vutamoSettings.showPomodoro === false) {
-      const pCard = document.getElementById('pomodoro-card');
-      const pPill = document.getElementById('btn-pomodoro-pill');
-      if (pCard) pCard.classList.remove('open');
-      if (pPill) pPill.classList.remove('active');
     }
 
     if (cleanupOpenUI && vutamoSettings.showSearch === false) {
@@ -987,17 +978,10 @@ document.addEventListener('DOMContentLoaded', () => {
       accountCard.classList.remove('open');
       if (accountBtn) accountBtn.classList.remove('active');
     }
-    const pCard = document.getElementById('pomodoro-card');
-    const pPill = document.getElementById('btn-pomodoro-pill');
-    if (pCard && !pCard.contains(e.target) && e.target !== pPill && !pPill?.contains(e.target)) {
-      pCard.classList.remove('open');
-      if (pPill) pPill.classList.remove('active');
-    }
     const eMenu = document.getElementById('engine-menu');
-    const eWrap = document.getElementById('engine-switcher-wrap');
-    if (eMenu && eWrap && !eWrap.contains(e.target)) {
+    const eBtn = document.getElementById('btn-engine-switcher');
+    if (eMenu && !eMenu.contains(e.target) && e.target !== eBtn && !eBtn?.contains(e.target)) {
       eMenu.classList.remove('open');
-      const eBtn = document.getElementById('btn-engine-switcher');
       if (eBtn) eBtn.classList.remove('active');
     }
     const sDrawer = document.getElementById('settings-drawer');
@@ -1017,10 +1001,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (appsBtn) appsBtn.classList.remove('active');
       if (accountCard) accountCard.classList.remove('open');
       if (accountBtn) accountBtn.classList.remove('active');
-      const pCard = document.getElementById('pomodoro-card');
-      const pPill = document.getElementById('btn-pomodoro-pill');
-      if (pCard) pCard.classList.remove('open');
-      if (pPill) pPill.classList.remove('active');
       const eMenu = document.getElementById('engine-menu');
       const eBtn = document.getElementById('btn-engine-switcher');
       if (eMenu) eMenu.classList.remove('open');
@@ -1030,161 +1010,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof closeSettingsDrawer === 'function') closeSettingsDrawer();
     }
   });
-
-  // -------------------------------------------------------------
-  // Compact Pomodoro Focus Timer (Top-Left - v3.1.0)
-  // -------------------------------------------------------------
-  const POMODORO_MODES = {
-    focus: 25 * 60,
-    short: 5 * 60,
-    long: 15 * 60
-  };
-  let pomodoroMode = 'focus';
-  let pomodoroRemaining = POMODORO_MODES.focus;
-  let pomodoroRunning = false;
-  let pomodoroInterval = null;
-
-  const btnPomodoroPill = document.getElementById('btn-pomodoro-pill');
-  const pomodoroPillTime = document.getElementById('pomodoro-pill-time');
-  const pomodoroCard = document.getElementById('pomodoro-card');
-  const btnClosePomodoro = document.getElementById('btn-close-pomodoro');
-  const pomodoroModeBtns = document.querySelectorAll('#pomodoro-modes .pomodoro-mode-btn');
-  const pomodoroDisplay = document.getElementById('pomodoro-display');
-  const btnPomodoroToggle = document.getElementById('btn-pomodoro-toggle');
-  const pomodoroToggleIcon = document.getElementById('pomodoro-toggle-icon');
-  const pomodoroToggleLabel = document.getElementById('pomodoro-toggle-label');
-  const btnPomodoroReset = document.getElementById('btn-pomodoro-reset');
-
-  function formatPomodoroTime(totalSec) {
-    const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
-    const s = String(totalSec % 60).padStart(2, '0');
-    return `${m}:${s}`;
-  }
-
-  function playPomodoroChime() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      [523.25, 659.25, 783.99].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        const start = ctx.currentTime + i * 0.16;
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(start);
-        osc.stop(start + 0.48);
-      });
-    } catch (_) { }
-  }
-
-  function renderPomodoroUI() {
-    const formatted = formatPomodoroTime(pomodoroRemaining);
-    if (pomodoroPillTime) pomodoroPillTime.textContent = formatted;
-    if (pomodoroDisplay) pomodoroDisplay.textContent = formatted;
-    if (btnPomodoroPill) btnPomodoroPill.classList.toggle('running', pomodoroRunning);
-    if (pomodoroToggleIcon) {
-      pomodoroToggleIcon.className = pomodoroRunning ? 'fa-solid fa-pause' : 'fa-solid fa-play';
-    }
-    if (pomodoroToggleLabel) {
-      pomodoroToggleLabel.textContent = t(pomodoroRunning ? 'pomodoroPause' : 'pomodoroStart');
-    }
-    pomodoroModeBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mode === pomodoroMode);
-    });
-  }
-
-  function stopPomodoroInterval() {
-    if (pomodoroInterval) {
-      clearInterval(pomodoroInterval);
-      pomodoroInterval = null;
-    }
-    pomodoroRunning = false;
-  }
-
-  function togglePomodoroRunning() {
-    if (pomodoroRunning) {
-      stopPomodoroInterval();
-      renderPomodoroUI();
-      return;
-    }
-    if (pomodoroRemaining <= 0) {
-      pomodoroRemaining = POMODORO_MODES[pomodoroMode] || POMODORO_MODES.focus;
-    }
-    pomodoroRunning = true;
-    renderPomodoroUI();
-    pomodoroInterval = setInterval(() => {
-      if (pomodoroRemaining > 0) {
-        pomodoroRemaining -= 1;
-        renderPomodoroUI();
-      }
-      if (pomodoroRemaining <= 0) {
-        stopPomodoroInterval();
-        playPomodoroChime();
-        showToast(t(pomodoroMode === 'focus' ? 'pomodoroFocusDone' : 'pomodoroBreakDone'));
-        pomodoroRemaining = POMODORO_MODES[pomodoroMode] || POMODORO_MODES.focus;
-        renderPomodoroUI();
-      }
-    }, 1000);
-  }
-
-  if (btnPomodoroPill && pomodoroCard) {
-    btnPomodoroPill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (appsMenu) appsMenu.classList.remove('open');
-      if (appsBtn) appsBtn.classList.remove('active');
-      if (accountCard) accountCard.classList.remove('open');
-      if (accountBtn) accountBtn.classList.remove('active');
-      const isOpen = pomodoroCard.classList.toggle('open');
-      btnPomodoroPill.classList.toggle('active', isOpen);
-    });
-  }
-
-  if (btnClosePomodoro && pomodoroCard) {
-    btnClosePomodoro.addEventListener('click', (e) => {
-      e.stopPropagation();
-      pomodoroCard.classList.remove('open');
-      if (btnPomodoroPill) btnPomodoroPill.classList.remove('active');
-    });
-  }
-
-  if (pomodoroCard) {
-    pomodoroCard.addEventListener('click', (e) => e.stopPropagation());
-  }
-
-  pomodoroModeBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.mode;
-      if (!mode || !POMODORO_MODES[mode]) return;
-      stopPomodoroInterval();
-      pomodoroMode = mode;
-      pomodoroRemaining = POMODORO_MODES[mode];
-      renderPomodoroUI();
-    });
-  });
-
-  if (btnPomodoroToggle) {
-    btnPomodoroToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      togglePomodoroRunning();
-    });
-  }
-
-  if (btnPomodoroReset) {
-    btnPomodoroReset.addEventListener('click', (e) => {
-      e.stopPropagation();
-      stopPomodoroInterval();
-      pomodoroRemaining = POMODORO_MODES[pomodoroMode] || POMODORO_MODES.focus;
-      renderPomodoroUI();
-    });
-  }
-
-  renderPomodoroUI();
 
   // -------------------------------------------------------------
   // Search Bar & Quick Search Engine Switcher (v3.1.0)
@@ -1912,7 +1737,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const quranVerseSection = document.getElementById('quran-verse-section');
   const quranVerseText = document.getElementById('quran-verse-text');
   const quranVerseSurah = document.getElementById('quran-verse-surah');
-  const btnCopyQuran = document.getElementById('btn-copy-quran');
   let currentQuranIdx = -1;
 
   function getDailyQuranIndex() {
@@ -1958,53 +1782,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderQuranVerse(pickNextQuranIndex(lastIdx));
   }
 
-  function copyCurrentQuranVerse() {
-    const verse = QURAN_VERSES[currentQuranIdx];
-    if (!verse) return;
-    const textToCopy = `\uFD3F ${verse.text} \uFD3E — ${verse.surah}`;
-
-    const onCopied = () => {
-      showToast(t('quranCopied'));
-      if (btnCopyQuran) {
-        btnCopyQuran.classList.add('copied');
-        const icon = btnCopyQuran.querySelector('i');
-        if (icon) icon.className = 'fa-solid fa-check';
-        setTimeout(() => {
-          btnCopyQuran.classList.remove('copied');
-          if (icon) icon.className = 'fa-regular fa-copy';
-        }, 1500);
-      }
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(textToCopy).then(onCopied).catch(() => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = textToCopy;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          onCopied();
-        } catch (_) { }
-      });
-    } else {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = textToCopy;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        onCopied();
-      } catch (_) { }
-    }
-  }
-
   function initQuranVerse() {
     if (!quranVerseText) return;
     refreshQuranVerseForMode();
@@ -2020,13 +1797,6 @@ document.addEventListener('DOMContentLoaded', () => {
         quranVerseSection.classList.remove('fading');
       }, 200);
     });
-
-    if (btnCopyQuran) {
-      btnCopyQuran.addEventListener('click', (e) => {
-        e.stopPropagation();
-        copyCurrentQuranVerse();
-      });
-    }
   }
 
   initQuranVerse();
@@ -2295,8 +2065,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (appsBtn) appsBtn.classList.remove('active');
     if (accountCard) accountCard.classList.remove('open');
     if (accountBtn) accountBtn.classList.remove('active');
-    if (pomodoroCard) pomodoroCard.classList.remove('open');
-    if (btnPomodoroPill) btnPomodoroPill.classList.remove('active');
   }
 
   function closeSettingsDrawer() {
@@ -2361,7 +2129,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     applySearchEngineUI();
-    renderPomodoroUI();
     updateClock();
     renderShortcuts();
     if (!latestWeatherData && weatherCityEl) {

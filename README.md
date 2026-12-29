@@ -22,11 +22,9 @@
 >
 > **Smart Digital Clock, Hijri Date & Typewriter Greeting:** Customizable 12h/24h clock with optional seconds counter, Gregorian / Hijri / Both calendars, and localized typewriter greeting.
 >
-> **Compact Pomodoro Focus Timer:** Optional frosted-glass Focus, Short Break, and Long Break countdown timer with gentle audio chime in the top corner.
->
 > **Appearance Settings & Backup:** Dedicated sidebar for custom image/video backgrounds, blur & background dimmer slider (`0%–70%`), 7 interface languages (English, Arabic with RTL, Spanish, French, German, Chinese, Japanese), full element visibility toggles, and JSON Export / Import backup.
 >
-> **Quranic Verse Display:** Verified Arabic Quranic verses below shortcuts (always preserved in Arabic across all languages) with Every-Tab / Daily modes, S/M/L font size options, and one-click copy.
+> **Quranic Verse Display:** Verified Arabic Quranic verses below shortcuts (always preserved in Arabic across all languages) with Every-Tab / Daily modes and S/M/L font size options.
 >
 > **Mobile & Touch Ready:** Fully responsive layout for phones and tablets using dynamic viewport units, safe-area support, touch-friendly controls, and touch drag-and-drop reordering for Google Apps.
 
@@ -43,7 +41,7 @@
 
 | Version | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Release&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Description | Download |
 | :---: | :---: | :--- | :---: |
-| `v3.1.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Background dimmer, Hijri date, Quran mode/size/copy, Gemini/NotebookLM/AI Studio apps, drag-and-drop shortcuts, search engine switcher, Pomodoro timer, °C/°F & manual city weather, JSON backup/restore, and 7 UI languages (AR/EN/ES/FR/DE/ZH/JA) | [v3.1.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v3.1.0.zip) |
+| `v3.1.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Background dimmer, Hijri date, Quran mode & font size, Gemini/NotebookLM/AI Studio apps, drag-and-drop shortcuts, search engine switcher, °C/°F & manual city weather, JSON backup/restore, and 7 UI languages (AR/EN/ES/FR/DE/ZH/JA) | [v3.1.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v3.1.0.zip) |
 | `v3.0.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Full interface visibility controls (Top Bar, Clock, Date, Weather, Search, Shortcuts, Quranic Verse, Greeting), rotating verified Quranic verses below shortcuts, and completely hidden scrollbars | [v3.0.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v3.0.0.zip) |
 | `v2.2.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-12-29&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Add Google Flow to the Google Apps menu, update Google Translate to its new logo, and add full mobile & touch responsiveness | [v2.2.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v2.2.0.zip) |
 | `v2.1.0` | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026-11-16&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Separate Add Image and Add Video background buttons, expanded video format validation & MV3 CSP compliance | [v2.1.0.zip](https://github.com/mahmoud-soft/Vutamo-Appearance-Extraction/archive/refs/tags/v2.1.0.zip) |

@@ -19,48 +19,6 @@
   <div id="bg-dim-overlay" class="bg-dim-overlay" aria-hidden="true"></div>
   <script src="js/bg-preload.js"></script>
 
-  <!-- Compact Pomodoro Focus Timer (Top-Left - v3.1.0) -->
-  <div class="pomodoro-wrapper" id="pomodoro-wrapper">
-    <button type="button" class="pomodoro-pill" id="btn-pomodoro-pill" data-i18n-title="pomodoroTitle"
-      data-i18n-aria="pomodoroTitle" title="Focus Timer" aria-label="Focus Timer">
-      <span class="pomodoro-dot" id="pomodoro-dot"></span>
-      <i class="fa-solid fa-stopwatch pomodoro-pill-icon"></i>
-      <span class="pomodoro-pill-time" id="pomodoro-pill-time" dir="ltr">25:00</span>
-    </button>
-
-    <div class="pomodoro-card" id="pomodoro-card">
-      <div class="pomodoro-card-header">
-        <div class="pomodoro-card-title">
-          <i class="fa-solid fa-stopwatch"></i>
-          <span data-i18n="pomodoroTitle">Focus Timer</span>
-        </div>
-        <button type="button" class="pomodoro-close-btn" id="btn-close-pomodoro" data-i18n-title="close"
-          data-i18n-aria="close" title="Close" aria-label="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="pomodoro-modes" id="pomodoro-modes">
-        <button type="button" class="pomodoro-mode-btn active" data-mode="focus" data-i18n="pomodoroFocus">Focus</button>
-        <button type="button" class="pomodoro-mode-btn" data-mode="short" data-i18n="pomodoroShortBreak">Short Break</button>
-        <button type="button" class="pomodoro-mode-btn" data-mode="long" data-i18n="pomodoroLongBreak">Long Break</button>
-      </div>
-
-      <div class="pomodoro-display" id="pomodoro-display" dir="ltr">25:00</div>
-
-      <div class="pomodoro-actions">
-        <button type="button" class="pomodoro-btn-primary" id="btn-pomodoro-toggle">
-          <i class="fa-solid fa-play" id="pomodoro-toggle-icon"></i>
-          <span id="pomodoro-toggle-label" data-i18n="pomodoroStart">Start</span>
-        </button>
-        <button type="button" class="pomodoro-btn-secondary" id="btn-pomodoro-reset" data-i18n-title="pomodoroReset"
-          data-i18n-aria="pomodoroReset" title="Reset" aria-label="Reset">
-          <i class="fa-solid fa-rotate-left"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Google Header Elements -->
   <nav class="google-bar">
     <a href="https://mail.google.com" class="google-link" target="_self" data-i18n="gmail">Gmail</a>
@@ -433,33 +391,6 @@
             <span class="engine-active-icon" id="engine-active-icon"><i class="fa-brands fa-google"></i></span>
             <i class="fa-solid fa-chevron-down engine-caret"></i>
           </button>
-
-          <div class="engine-menu" id="engine-menu" role="menu">
-            <button type="button" class="engine-option active" data-engine="google" role="menuitem">
-              <i class="fa-brands fa-google"></i>
-              <span>Google</span>
-            </button>
-            <button type="button" class="engine-option" data-engine="youtube" role="menuitem">
-              <i class="fa-brands fa-youtube"></i>
-              <span>YouTube</span>
-            </button>
-            <button type="button" class="engine-option" data-engine="chatgpt" role="menuitem">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>ChatGPT</span>
-            </button>
-            <button type="button" class="engine-option" data-engine="perplexity" role="menuitem">
-              <i class="fa-solid fa-compass"></i>
-              <span>Perplexity</span>
-            </button>
-            <button type="button" class="engine-option" data-engine="bing" role="menuitem">
-              <i class="fa-brands fa-microsoft"></i>
-              <span>Bing</span>
-            </button>
-            <button type="button" class="engine-option" data-engine="duckduckgo" role="menuitem">
-              <i class="fa-solid fa-shield-halved"></i>
-              <span>DuckDuckGo</span>
-            </button>
-          </div>
         </div>
 
         <input type="text" name="q" id="search-input" class="search-input" autocomplete="off" spellcheck="false" />
@@ -488,6 +419,34 @@
         </div>
       </div>
 
+      <!-- Search Engine Switcher Dropdown (Direct child of search-form for top stacking) -->
+      <div class="engine-menu" id="engine-menu" role="menu">
+        <button type="button" class="engine-option active" data-engine="google" role="menuitem">
+          <i class="fa-brands fa-google"></i>
+          <span>Google</span>
+        </button>
+        <button type="button" class="engine-option" data-engine="youtube" role="menuitem">
+          <i class="fa-brands fa-youtube"></i>
+          <span>YouTube</span>
+        </button>
+        <button type="button" class="engine-option" data-engine="chatgpt" role="menuitem">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>ChatGPT</span>
+        </button>
+        <button type="button" class="engine-option" data-engine="perplexity" role="menuitem">
+          <i class="fa-solid fa-compass"></i>
+          <span>Perplexity</span>
+        </button>
+        <button type="button" class="engine-option" data-engine="bing" role="menuitem">
+          <i class="fa-brands fa-microsoft"></i>
+          <span>Bing</span>
+        </button>
+        <button type="button" class="engine-option" data-engine="duckduckgo" role="menuitem">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>DuckDuckGo</span>
+        </button>
+      </div>
+
       <!-- Suggestions Dropdown -->
       <div class="search-suggestions" id="search-suggestions"></div>
     </form>
@@ -500,13 +459,7 @@
     <!-- Quranic Verse Section (Always Arabic - v3.1.0) -->
     <div class="quran-verse-section" id="quran-verse-section" dir="rtl" lang="ar">
       <p class="quran-verse-text" id="quran-verse-text" data-i18n-title="quranClickHint" title="Click for another verse"></p>
-      <div class="quran-verse-meta">
-        <span class="quran-verse-surah" id="quran-verse-surah"></span>
-        <button type="button" class="btn-copy-quran" id="btn-copy-quran" data-i18n-title="quranCopyLabel"
-          data-i18n-aria="quranCopyLabel" title="Copy verse" aria-label="Copy verse">
-          <i class="fa-regular fa-copy"></i>
-        </button>
-      </div>
+      <span class="quran-verse-surah" id="quran-verse-surah"></span>
     </div>
   </main>
 
@@ -769,7 +722,7 @@
         </div>
       </div>
 
-      <!-- Setting: Interface Visibility (9 Elements - v3.1.0) -->
+      <!-- Setting: Interface Visibility (8 Elements - v3.1.0) -->
       <div class="setting-item">
         <div class="setting-row">
           <div class="setting-info">
@@ -796,22 +749,6 @@
             </div>
             <label class="vutamo-switch">
               <input type="checkbox" id="toggle-top-bar" checked>
-              <span class="vutamo-slider"></span>
-            </label>
-          </div>
-
-          <div class="setting-sub-divider"></div>
-
-          <div class="setting-row visibility-row">
-            <div class="setting-info">
-              <div class="setting-label">
-                <i class="fa-solid fa-stopwatch"></i>
-                <span data-i18n="visPomodoro">Focus Timer</span>
-              </div>
-              <p class="setting-desc" data-i18n="visPomodoroDesc">Compact Pomodoro timer pill in top corner</p>
-            </div>
-            <label class="vutamo-switch">
-              <input type="checkbox" id="toggle-pomodoro" checked>
               <span class="vutamo-slider"></span>
             </label>
           </div>

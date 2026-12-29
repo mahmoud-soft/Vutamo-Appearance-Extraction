@@ -13,7 +13,6 @@
       if (s && typeof s === 'object') {
         var root = document.documentElement;
         if (s.showTopBar === false) root.classList.add('hide-topbar');
-        if (s.showPomodoro === false) root.classList.add('hide-pomodoro');
         if (s.showClock === false) root.classList.add('hide-clock');
         if (s.showDate === false) root.classList.add('hide-date');
         if (s.showWeather === false) root.classList.add('hide-weather');
