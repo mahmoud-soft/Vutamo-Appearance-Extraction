@@ -6,13 +6,21 @@
 
 html,
 body {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   margin: 0;
   padding: 0;
   overflow: hidden;
   background: #000;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Background Elements */
@@ -20,8 +28,8 @@ body {
 #bg-image {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   z-index: 1;
   filter: blur(var(--bg-blur, 0px));
   transition: filter 0.3s ease, opacity 0.35s ease;
@@ -2309,4 +2317,613 @@ body {
 
 .vutamo-toast i.error {
   color: #ef4444;
+}
+
+/* Shortcut Dropdown Left Alignment Helper (Prevents Left-Edge Clipping) */
+.shortcut-dropdown.align-left {
+  left: 4px;
+  right: auto;
+}
+
+/* Touch Drag Ghost for Mobile Google Apps Reordering */
+.touch-drag-ghost {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.08);
+  opacity: 0.92;
+  background: rgba(48, 49, 52, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  animation: none !important;
+}
+
+/* ============================================================= */
+/* Touch Device & Coarse Pointer Enhancements (v2.2.0)           */
+/* ============================================================= */
+@media (pointer: coarse), (hover: none) {
+  .google-icon-btn,
+  .favorites-pen-btn,
+  .account-close-btn,
+  .account-edit-btn,
+  .settings-drawer-close,
+  .tool-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .google-avatar-btn {
+    position: relative;
+  }
+
+  .google-avatar-btn::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .edit-mode .app-item {
+    touch-action: none;
+  }
+
+  .shortcut-more-btn {
+    width: 26px;
+    height: 26px;
+    top: 4px;
+    right: 4px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .shortcut-more-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  .shortcut-dropdown-btn {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .shortcut-card:hover,
+  .add-shortcut-card:hover {
+    transform: none;
+  }
+
+  .shortcut-card:active,
+  .add-shortcut-card:active {
+    background: rgba(255, 255, 255, 0.26);
+    transform: scale(0.97);
+  }
+
+  .vutamo-range::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ============================================================= */
+/* Responsive Layout: Tablets & Compact Viewports (<= 900px)     */
+/* ============================================================= */
+@media (max-width: 900px) {
+  .center-content {
+    padding-top: max(7.5dvh, calc(58px + env(safe-area-inset-top, 0px)));
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  .clock-time {
+    font-size: clamp(4.5rem, 13.5vw, 7.25rem);
+  }
+
+  .clock-time.has-seconds {
+    font-size: clamp(3.75rem, 11vw, 6rem);
+  }
+
+  .clock-seconds {
+    font-size: clamp(1.9rem, 5.2vw, 3rem);
+  }
+
+  .clock-period {
+    font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+    bottom: 14px;
+    left: calc(100% + 10px);
+  }
+
+  .greeting-text {
+    font-size: 32px;
+  }
+
+  .typewriter-cursor {
+    font-size: 30px;
+  }
+}
+
+/* ============================================================= */
+/* Responsive Layout: Mobile Phones (<= 640px)                   */
+/* ============================================================= */
+@media (max-width: 640px) {
+  .google-bar {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    gap: 8px;
+  }
+
+  .google-link {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+
+  .google-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .google-avatar-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Centered Full-Width Dropdowns on Mobile (Zero Side Overflow) */
+  .google-apps-menu,
+  .google-account-card {
+    position: fixed;
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    width: auto;
+    max-width: 380px;
+    margin-inline: auto;
+    border-radius: 24px;
+    max-height: calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .apps-scrollable {
+    max-height: calc(100dvh - 80px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding: 12px 8px 14px 8px;
+    border-radius: 24px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .apps-grid {
+    gap: 6px 2px;
+  }
+
+  .app-item {
+    padding: 9px 4px;
+  }
+
+  .app-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .app-item span {
+    max-width: 100%;
+    font-size: 11.5px;
+  }
+
+  .google-account-card {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px 18px 14px;
+  }
+
+  .account-header-box {
+    margin-top: 34px;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .account-edit-field input {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+
+  .account-edit-btn-cancel,
+  .account-edit-btn-save {
+    min-height: 38px;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  /* Scrollable Main Column with Safe-Area & Footer Clearance */
+  .center-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    pointer-events: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding-top: calc(74px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    scroll-padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .center-content::-webkit-scrollbar {
+    display: none;
+  }
+
+  .center-content {
+    scrollbar-width: none;
+  }
+
+  /* Fluid Mobile Clock (Inline AM/PM Prevents Right-Edge Overflow) */
+  .clock-wrapper {
+    max-width: 100%;
+  }
+
+  .clock-time {
+    font-size: clamp(3.6rem, 17vw, 5.2rem);
+    letter-spacing: -1.5px;
+    max-width: 100%;
+  }
+
+  .clock-time.has-seconds {
+    font-size: clamp(2.85rem, 13.5vw, 4.1rem);
+    letter-spacing: -1px;
+  }
+
+  .clock-seconds {
+    font-size: clamp(1.35rem, 6vw, 2rem);
+    margin-left: 3px;
+  }
+
+  .clock-period {
+    position: static;
+    margin-left: 8px;
+    margin-bottom: 0.2em;
+    align-self: flex-end;
+    font-size: clamp(0.95rem, 4.2vw, 1.3rem);
+    letter-spacing: 1px;
+  }
+
+  .clock-date {
+    margin-top: 8px;
+    font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+  }
+
+  .weather-wrapper {
+    margin-top: 5px;
+    font-size: 13.5px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Search Bar & Suggestions */
+  .search-form {
+    margin-top: 20px;
+    max-width: 100%;
+  }
+
+  .search-bar {
+    height: 48px;
+    padding: 0 8px 0 14px;
+    border-radius: 14px;
+  }
+
+  .search-submit-btn {
+    margin-right: 10px;
+  }
+
+  .search-input {
+    font-size: 16px;
+  }
+
+  .search-input.is-arabic {
+    font-size: 16px !important;
+  }
+
+  .search-suggestions {
+    max-height: min(260px, 38dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .suggestion-item {
+    padding: 12px 14px;
+    gap: 10px;
+    font-size: 14.5px;
+  }
+
+  /* Shortcuts Grid */
+  .shortcuts-section {
+    margin-top: 22px;
+    max-width: 100%;
+  }
+
+  .shortcuts-grid {
+    gap: 12px;
+  }
+
+  .shortcut-card,
+  .add-shortcut-card {
+    width: 80px;
+    height: 80px;
+    border-radius: 16px;
+  }
+
+  .shortcut-card {
+    padding: 7px 5px 8px;
+  }
+
+  .shortcut-card-link {
+    padding-top: 6px;
+  }
+
+  .shortcut-logo-img,
+  .shortcut-card-fallback {
+    width: 28px;
+    height: 28px;
+  }
+
+  .shortcut-card-fallback {
+    font-size: 14px;
+  }
+
+  .shortcut-card-title {
+    font-size: 11.5px;
+    max-width: 70px;
+  }
+
+  /* Add / Edit Shortcut Modal */
+  .shortcut-modal-overlay {
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .shortcut-modal {
+    width: 100%;
+    max-width: 380px;
+    padding: 20px;
+  }
+
+  .modal-form-group input,
+  .modal-form-group input.is-arabic {
+    font-size: 16px !important;
+    padding: 11px 14px;
+  }
+
+  .modal-btn {
+    min-height: 40px;
+    padding: 8px 18px;
+  }
+
+  /* Non-Overlapping Mobile Footer (Greeting + Branding Left, Settings Right) */
+  .bottom-left-greeting {
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: calc(70px + env(safe-area-inset-right, 0px));
+  }
+
+  .greeting-text {
+    font-size: 24px;
+  }
+
+  .typewriter-cursor {
+    font-size: 22px;
+  }
+
+  .bottom-branding {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: auto;
+  }
+
+  .branding-logo,
+  .branding-logo-vutamo {
+    height: 17px;
+  }
+
+  .branding-divider {
+    height: 12px;
+  }
+
+  .branding-appearance {
+    font-size: 11.5px;
+    margin-left: 5px;
+  }
+
+  .settings-trigger-btn {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+
+  /* Full-Screen Responsive Settings Drawer */
+  .settings-drawer {
+    width: 100%;
+    max-width: 100vw;
+    border-left: none;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .settings-drawer-header {
+    padding: 16px 18px;
+  }
+
+  .settings-drawer-body {
+    padding: 16px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    gap: 14px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .setting-item {
+    padding: 14px 15px;
+  }
+
+  .btn-bg-action {
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .btn-reset-bg {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  .segment-btn {
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  /* Toast Positioned Safely Above Mobile Footer */
+  .vutamo-toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 32px);
+    width: max-content;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+}
+
+/* ============================================================= */
+/* Very Narrow Phones (<= 360px)                                 */
+/* ============================================================= */
+@media (max-width: 360px) {
+  .clock-time {
+    font-size: clamp(3.1rem, 16vw, 3.7rem);
+  }
+
+  .clock-time.has-seconds {
+    font-size: clamp(2.45rem, 12.5vw, 3rem);
+  }
+
+  .shortcuts-grid {
+    gap: 10px;
+  }
+
+  .shortcut-card,
+  .add-shortcut-card {
+    width: 74px;
+    height: 74px;
+  }
+
+  .shortcut-card-title {
+    max-width: 64px;
+  }
+
+  .greeting-text {
+    font-size: 21px;
+  }
+
+  .branding-logo,
+  .branding-logo-vutamo {
+    height: 15px;
+  }
+
+  .branding-appearance {
+    font-size: 10.5px;
+  }
+}
+
+/* ============================================================= */
+/* Landscape Phones & Short Viewports (max-height <= 540px)      */
+/* ============================================================= */
+@media (max-height: 540px) {
+  .center-content {
+    overflow-y: auto;
+    pointer-events: auto;
+    padding-top: calc(48px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .clock-time {
+    font-size: clamp(2.75rem, 14dvh, 4.5rem);
+  }
+
+  .clock-time.has-seconds {
+    font-size: clamp(2.35rem, 12dvh, 3.75rem);
+  }
+
+  .clock-seconds {
+    font-size: clamp(1.15rem, 6dvh, 1.85rem);
+  }
+
+  .clock-period {
+    position: static;
+    margin-left: 8px;
+    margin-bottom: 0.2em;
+    align-self: flex-end;
+    font-size: clamp(0.85rem, 4dvh, 1.2rem);
+  }
+
+  .clock-date {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .weather-wrapper {
+    margin-top: 3px;
+    font-size: 13px;
+  }
+
+  .search-form {
+    margin-top: 12px;
+  }
+
+  .search-bar {
+    height: 44px;
+  }
+
+  .shortcuts-section {
+    margin-top: 14px;
+  }
+
+  .shortcut-card,
+  .add-shortcut-card {
+    width: 76px;
+    height: 76px;
+  }
+
+  .bottom-left-greeting {
+    display: none;
+  }
+
+  .google-apps-menu,
+  .google-account-card {
+    max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .google-account-card {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .apps-scrollable {
+    max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .shortcut-modal-overlay {
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .shortcut-modal {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+
+  .bottom-branding {
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    right: max(18px, env(safe-area-inset-right, 0px));
+  }
+
+  .settings-trigger-btn {
+    bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+    right: max(18px, env(safe-area-inset-right, 0px));
+  }
 }

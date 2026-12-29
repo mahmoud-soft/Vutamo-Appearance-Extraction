@@ -385,6 +385,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const savedFavorites = JSON.parse(localStorage.getItem(STORAGE_KEY_FAVORITES) || 'null');
       const savedAllApps = JSON.parse(localStorage.getItem(STORAGE_KEY_ALL_APPS) || 'null');
 
+      if (!Array.isArray(savedFavorites) && !Array.isArray(savedAllApps)) {
+        return;
+      }
+
       const appMap = new Map();
       document.querySelectorAll('.app-item').forEach(item => {
         if (item.dataset.appId) {
@@ -412,7 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      // Append any new or remaining apps that weren't in saved order (e.g. Fonts)
+      // Append any new or remaining apps that weren't in saved order (e.g. Fonts, Flow)
       if (allAppsGrid) {
         appMap.forEach(el => {
           allAppsGrid.appendChild(el);
@@ -481,6 +485,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const allAppItems = document.querySelectorAll('.app-item');
     const grids = [favoritesGrid, allAppsGrid].filter(Boolean);
 
+    // Touch drag-and-drop state (mobile phones & tablets)
+    let touchDragItem = null;
+    let touchGhost = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchDragging = false;
+
+    function cleanupTouchDrag() {
+      if (touchGhost && touchGhost.parentNode) {
+        touchGhost.parentNode.removeChild(touchGhost);
+      }
+      touchGhost = null;
+      if (touchDragItem) {
+        touchDragItem.classList.remove('dragging');
+      }
+      grids.forEach(g => g.classList.remove('drag-target'));
+      if (touchDragging) {
+        saveAppsOrder();
+      }
+      touchDragItem = null;
+      touchDragging = false;
+    }
+
     allAppItems.forEach(item => {
       item.addEventListener('dragstart', (e) => {
         if (!isEditMode) {
@@ -505,6 +532,74 @@ document.addEventListener('DOMContentLoaded', () => {
         grids.forEach(g => g.classList.remove('drag-target'));
         saveAppsOrder();
       });
+
+      // Touch drag-and-drop support in Edit Mode
+      item.addEventListener('touchstart', (e) => {
+        if (!isEditMode || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        touchDragItem = item;
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        touchDragging = false;
+      }, { passive: true });
+
+      item.addEventListener('touchmove', (e) => {
+        if (!isEditMode || !touchDragItem || touchDragItem !== item || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+
+        if (!touchDragging && Math.hypot(dx, dy) > 6) {
+          touchDragging = true;
+          touchDragItem.classList.add('dragging');
+          const rect = touchDragItem.getBoundingClientRect();
+          touchGhost = touchDragItem.cloneNode(true);
+          touchGhost.classList.remove('dragging');
+          touchGhost.classList.add('touch-drag-ghost');
+          touchGhost.style.width = `${rect.width}px`;
+          touchGhost.style.height = `${rect.height}px`;
+          document.body.appendChild(touchGhost);
+        }
+
+        if (!touchDragging) return;
+        e.preventDefault();
+
+        if (touchGhost) {
+          touchGhost.style.left = `${touch.clientX}px`;
+          touchGhost.style.top = `${touch.clientY}px`;
+        }
+
+        // Auto-scroll apps container near top/bottom edges
+        if (appsScrollable) {
+          const scrollRect = appsScrollable.getBoundingClientRect();
+          if (touch.clientY < scrollRect.top + 48) {
+            appsScrollable.scrollTop -= 8;
+          } else if (touch.clientY > scrollRect.bottom - 48) {
+            appsScrollable.scrollTop += 8;
+          }
+        }
+
+        const hitEl = document.elementFromPoint(touch.clientX, touch.clientY);
+        const targetGrid = hitEl ? hitEl.closest('.apps-grid') : null;
+        grids.forEach(g => g.classList.toggle('drag-target', g === targetGrid));
+
+        if (!targetGrid) return;
+        const targetItem = hitEl.closest('.app-item');
+        if (targetItem && targetItem !== touchDragItem && targetItem.parentNode === targetGrid) {
+          const rect = targetItem.getBoundingClientRect();
+          const isAfter = (touch.clientY > rect.top + rect.height / 2) || (touch.clientX > rect.left + rect.width / 2);
+          if (isAfter) {
+            targetItem.after(touchDragItem);
+          } else {
+            targetItem.before(touchDragItem);
+          }
+        } else if (!targetItem) {
+          targetGrid.appendChild(touchDragItem);
+        }
+      }, { passive: false });
+
+      item.addEventListener('touchend', cleanupTouchDrag);
+      item.addEventListener('touchcancel', cleanupTouchDrag);
 
       // Prevent navigating to the URL when in edit mode
       item.addEventListener('click', (e) => {
@@ -1083,6 +1178,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.shortcut-dropdown.open').forEach(d => {
           if (d !== dropdown) d.classList.remove('open');
         });
+        dropdown.classList.toggle('align-left', card.getBoundingClientRect().left < 115);
         dropdown.classList.toggle('open');
       });
 
