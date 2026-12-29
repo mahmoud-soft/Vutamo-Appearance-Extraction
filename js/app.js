@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupThemeFavicon();
 
   // -------------------------------------------------------------
-  // Vutamo Appearance Settings (Background, Clock, Blur, Visibility) - v3.0.0
+  // Vutamo Appearance Settings (v3.1.0)
   // -------------------------------------------------------------
   const STORAGE_KEY_VUTAMO_SETTINGS = 'vutamo_appearance_settings';
   const DB_NAME = 'vutamo_db';
@@ -27,19 +27,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const STORE_BG = 'backgrounds';
 
   const vutamoSettings = {
-    clockFormat: '12h',      // '12h' | '24h'
-    showSeconds: false,      // true | false
-    bgBlurEnabled: false,    // true | false
-    bgBlurAmount: 8,         // 2 to 24 (px)
-    showTopBar: true,        // true | false (Gmail, Images, 9 dots, Account)
-    showClock: true,         // true | false (Center digital clock)
-    showDate: true,          // true | false (Day & date under clock)
-    showWeather: true,       // true | false (Live weather widget)
-    showSearch: true,        // true | false (Search bar & Lens)
-    showShortcuts: true,     // true | false (Shortcuts below search)
-    showQuranVerse: true,    // true | false (Quranic verse below shortcuts)
-    showGreeting: true,      // true | false (Bottom-left greeting)
-    bgType: 'default',       // 'default' | 'image' | 'custom_video'
+    language: 'en',              // 'en' | 'ar' | 'es' | 'fr' | 'de' | 'zh' | 'ja'
+    clockFormat: '12h',          // '12h' | '24h'
+    showSeconds: false,          // true | false
+    dateCalendar: 'gregorian',   // 'gregorian' | 'hijri' | 'both'
+    bgBlurEnabled: false,        // true | false
+    bgBlurAmount: 8,             // 2 to 24 (px)
+    bgDimAmount: 0,              // 0 to 70 (%)
+    quranMode: 'tab',            // 'tab' | 'daily'
+    quranFontSize: 'md',         // 'sm' | 'md' | 'lg'
+    searchEngine: 'google',      // 'google' | 'youtube' | 'chatgpt' | 'perplexity' | 'bing' | 'duckduckgo'
+    weatherUnit: 'C',            // 'C' | 'F'
+    weatherLocationMode: 'auto', // 'auto' | 'manual'
+    weatherManualCity: '',       // string
+    showTopBar: true,            // true | false
+    showPomodoro: true,          // true | false
+    showClock: true,             // true | false
+    showDate: true,              // true | false
+    showWeather: true,           // true | false
+    showSearch: true,            // true | false
+    showShortcuts: true,         // true | false
+    showQuranVerse: true,        // true | false
+    showGreeting: true,          // true | false
+    bgType: 'default',           // 'default' | 'image' | 'custom_video'
     bgName: 'Default Live Motion'
   };
 
@@ -50,6 +60,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {
     console.error('Failed to load vutamo settings:', e);
+  }
+
+  function getDict() {
+    const all = window.VUTAMO_I18N || {};
+    return all[vutamoSettings.language] || all.en || {};
+  }
+
+  function t(key, vars) {
+    const dict = getDict();
+    const fallback = (window.VUTAMO_I18N && window.VUTAMO_I18N.en) || {};
+    let str = dict[key] !== undefined ? dict[key] : (fallback[key] !== undefined ? fallback[key] : key);
+    if (vars && typeof vars === 'object') {
+      Object.keys(vars).forEach(k => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+      });
+    }
+    return str;
   }
 
   function saveVutamoSettings() {
@@ -282,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
     syncSettingsUI();
 
     if (notify) {
-      showToast('Default background restored');
+      showToast(t('toastBgRestored'));
     }
   }
 
@@ -291,8 +318,21 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.setProperty('--bg-blur', blur);
   }
 
+  function applyBgDim() {
+    const dim = Math.min(70, Math.max(0, Number(vutamoSettings.bgDimAmount) || 0));
+    document.documentElement.style.setProperty('--bg-dim', String(dim / 100));
+  }
+
+  function applyQuranFontSize() {
+    const root = document.documentElement;
+    root.classList.remove('quran-size-sm', 'quran-size-lg');
+    if (vutamoSettings.quranFontSize === 'sm') root.classList.add('quran-size-sm');
+    if (vutamoSettings.quranFontSize === 'lg') root.classList.add('quran-size-lg');
+  }
+
   const VISIBILITY_ELEMENTS = [
     { key: 'showTopBar', hideClass: 'hide-topbar', toggleId: 'toggle-top-bar' },
+    { key: 'showPomodoro', hideClass: 'hide-pomodoro', toggleId: 'toggle-pomodoro' },
     { key: 'showClock', hideClass: 'hide-clock', toggleId: 'toggle-clock' },
     { key: 'showDate', hideClass: 'hide-date', toggleId: 'toggle-date' },
     { key: 'showWeather', hideClass: 'hide-weather', toggleId: 'toggle-weather' },
@@ -327,26 +367,74 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    if (cleanupOpenUI && vutamoSettings.showPomodoro === false) {
+      const pCard = document.getElementById('pomodoro-card');
+      const pPill = document.getElementById('btn-pomodoro-pill');
+      if (pCard) pCard.classList.remove('open');
+      if (pPill) pPill.classList.remove('active');
+    }
+
     if (cleanupOpenUI && vutamoSettings.showSearch === false) {
       clearSuggestions();
+      const eMenu = document.getElementById('engine-menu');
+      const eBtn = document.getElementById('btn-engine-switcher');
+      if (eMenu) eMenu.classList.remove('open');
+      if (eBtn) eBtn.classList.remove('active');
     }
   }
 
   applyBackground();
   applyBgBlur();
+  applyBgDim();
+  applyQuranFontSize();
   applyInterfaceVisibility(false);
 
   // -------------------------------------------------------------
-  // Clock (12-Hour or 24-Hour) & Gregorian Date
+  // Clock (12-Hour or 24-Hour) & Gregorian / Hijri Date (v3.1.0)
   // -------------------------------------------------------------
   const clockDigits = document.getElementById('clock-digits');
   const clockSeconds = document.getElementById('clock-seconds');
   const clockPeriod = document.getElementById('clock-period');
   const clockTime = document.getElementById('clock-time');
   const clockDate = document.getElementById('clock-date');
+  const clockDateHijri = document.getElementById('clock-date-hijri');
+
+  function formatGregorianDate(now, locale) {
+    try {
+      if (locale === 'en-US') {
+        const weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
+        return `${weekday}, ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+      }
+      return new Intl.DateTimeFormat(locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }).format(now);
+    } catch (_) {
+      return `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+    }
+  }
+
+  function formatHijriDate(now, locale) {
+    const base = locale || 'en-US';
+    const calendars = [`${base}-u-ca-islamic-umalqura`, `${base}-u-ca-islamic`, 'ar-SA-u-ca-islamic-umalqura'];
+    for (const cal of calendars) {
+      try {
+        return new Intl.DateTimeFormat(cal, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(now);
+      } catch (_) { }
+    }
+    return '';
+  }
 
   function updateClock() {
     const now = new Date();
+    const locale = getDict().locale || 'en-US';
 
     if (clockDigits && clockPeriod) {
       const seconds = String(now.getSeconds()).padStart(2, '0');
@@ -373,7 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let hours = now.getHours();
         const period = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
-        hours = hours ? hours : 12; // 0 becomes 12
+        hours = hours ? hours : 12;
 
         const minutes = String(now.getMinutes()).padStart(2, '0');
 
@@ -383,13 +471,24 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    const calMode = vutamoSettings.dateCalendar || 'gregorian';
     if (clockDate) {
-      const weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
-      const day = now.getDate();
-      const month = now.getMonth() + 1;
-      const year = now.getFullYear();
-
-      clockDate.textContent = `${weekday}, ${day}/${month}/${year}`;
+      if (calMode === 'hijri') {
+        clockDate.textContent = formatHijriDate(now, locale);
+        clockDate.classList.remove('hidden');
+      } else {
+        clockDate.textContent = formatGregorianDate(now, locale);
+        clockDate.classList.remove('hidden');
+      }
+    }
+    if (clockDateHijri) {
+      if (calMode === 'both') {
+        clockDateHijri.textContent = formatHijriDate(now, locale);
+        clockDateHijri.classList.remove('hidden');
+      } else {
+        clockDateHijri.textContent = '';
+        clockDateHijri.classList.add('hidden');
+      }
     }
   }
 
@@ -888,6 +987,19 @@ document.addEventListener('DOMContentLoaded', () => {
       accountCard.classList.remove('open');
       if (accountBtn) accountBtn.classList.remove('active');
     }
+    const pCard = document.getElementById('pomodoro-card');
+    const pPill = document.getElementById('btn-pomodoro-pill');
+    if (pCard && !pCard.contains(e.target) && e.target !== pPill && !pPill?.contains(e.target)) {
+      pCard.classList.remove('open');
+      if (pPill) pPill.classList.remove('active');
+    }
+    const eMenu = document.getElementById('engine-menu');
+    const eWrap = document.getElementById('engine-switcher-wrap');
+    if (eMenu && eWrap && !eWrap.contains(e.target)) {
+      eMenu.classList.remove('open');
+      const eBtn = document.getElementById('btn-engine-switcher');
+      if (eBtn) eBtn.classList.remove('active');
+    }
     const sDrawer = document.getElementById('settings-drawer');
     const sBtn = document.getElementById('btn-settings');
     if (sDrawer && !sDrawer.contains(e.target) && e.target !== sBtn && !sBtn?.contains(e.target)) {
@@ -905,6 +1017,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (appsBtn) appsBtn.classList.remove('active');
       if (accountCard) accountCard.classList.remove('open');
       if (accountBtn) accountBtn.classList.remove('active');
+      const pCard = document.getElementById('pomodoro-card');
+      const pPill = document.getElementById('btn-pomodoro-pill');
+      if (pCard) pCard.classList.remove('open');
+      if (pPill) pPill.classList.remove('active');
+      const eMenu = document.getElementById('engine-menu');
+      const eBtn = document.getElementById('btn-engine-switcher');
+      if (eMenu) eMenu.classList.remove('open');
+      if (eBtn) eBtn.classList.remove('active');
       const modal = document.getElementById('shortcut-modal-overlay');
       if (modal) modal.classList.remove('open');
       if (typeof closeSettingsDrawer === 'function') closeSettingsDrawer();
@@ -912,22 +1032,236 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // -------------------------------------------------------------
-  // Search Bar Interactions (Submit, Voice, Lens, Suggestions)
+  // Compact Pomodoro Focus Timer (Top-Left - v3.1.0)
   // -------------------------------------------------------------
+  const POMODORO_MODES = {
+    focus: 25 * 60,
+    short: 5 * 60,
+    long: 15 * 60
+  };
+  let pomodoroMode = 'focus';
+  let pomodoroRemaining = POMODORO_MODES.focus;
+  let pomodoroRunning = false;
+  let pomodoroInterval = null;
+
+  const btnPomodoroPill = document.getElementById('btn-pomodoro-pill');
+  const pomodoroPillTime = document.getElementById('pomodoro-pill-time');
+  const pomodoroCard = document.getElementById('pomodoro-card');
+  const btnClosePomodoro = document.getElementById('btn-close-pomodoro');
+  const pomodoroModeBtns = document.querySelectorAll('#pomodoro-modes .pomodoro-mode-btn');
+  const pomodoroDisplay = document.getElementById('pomodoro-display');
+  const btnPomodoroToggle = document.getElementById('btn-pomodoro-toggle');
+  const pomodoroToggleIcon = document.getElementById('pomodoro-toggle-icon');
+  const pomodoroToggleLabel = document.getElementById('pomodoro-toggle-label');
+  const btnPomodoroReset = document.getElementById('btn-pomodoro-reset');
+
+  function formatPomodoroTime(totalSec) {
+    const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function playPomodoroChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + i * 0.16;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.48);
+      });
+    } catch (_) { }
+  }
+
+  function renderPomodoroUI() {
+    const formatted = formatPomodoroTime(pomodoroRemaining);
+    if (pomodoroPillTime) pomodoroPillTime.textContent = formatted;
+    if (pomodoroDisplay) pomodoroDisplay.textContent = formatted;
+    if (btnPomodoroPill) btnPomodoroPill.classList.toggle('running', pomodoroRunning);
+    if (pomodoroToggleIcon) {
+      pomodoroToggleIcon.className = pomodoroRunning ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    }
+    if (pomodoroToggleLabel) {
+      pomodoroToggleLabel.textContent = t(pomodoroRunning ? 'pomodoroPause' : 'pomodoroStart');
+    }
+    pomodoroModeBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === pomodoroMode);
+    });
+  }
+
+  function stopPomodoroInterval() {
+    if (pomodoroInterval) {
+      clearInterval(pomodoroInterval);
+      pomodoroInterval = null;
+    }
+    pomodoroRunning = false;
+  }
+
+  function togglePomodoroRunning() {
+    if (pomodoroRunning) {
+      stopPomodoroInterval();
+      renderPomodoroUI();
+      return;
+    }
+    if (pomodoroRemaining <= 0) {
+      pomodoroRemaining = POMODORO_MODES[pomodoroMode] || POMODORO_MODES.focus;
+    }
+    pomodoroRunning = true;
+    renderPomodoroUI();
+    pomodoroInterval = setInterval(() => {
+      if (pomodoroRemaining > 0) {
+        pomodoroRemaining -= 1;
+        renderPomodoroUI();
+      }
+      if (pomodoroRemaining <= 0) {
+        stopPomodoroInterval();
+        playPomodoroChime();
+        showToast(t(pomodoroMode === 'focus' ? 'pomodoroFocusDone' : 'pomodoroBreakDone'));
+        pomodoroRemaining = POMODORO_MODES[pomodoroMode] || POMODORO_MODES.focus;
+        renderPomodoroUI();
+      }
+    }, 1000);
+  }
+
+  if (btnPomodoroPill && pomodoroCard) {
+    btnPomodoroPill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (appsMenu) appsMenu.classList.remove('open');
+      if (appsBtn) appsBtn.classList.remove('active');
+      if (accountCard) accountCard.classList.remove('open');
+      if (accountBtn) accountBtn.classList.remove('active');
+      const isOpen = pomodoroCard.classList.toggle('open');
+      btnPomodoroPill.classList.toggle('active', isOpen);
+    });
+  }
+
+  if (btnClosePomodoro && pomodoroCard) {
+    btnClosePomodoro.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pomodoroCard.classList.remove('open');
+      if (btnPomodoroPill) btnPomodoroPill.classList.remove('active');
+    });
+  }
+
+  if (pomodoroCard) {
+    pomodoroCard.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  pomodoroModeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+      if (!mode || !POMODORO_MODES[mode]) return;
+      stopPomodoroInterval();
+      pomodoroMode = mode;
+      pomodoroRemaining = POMODORO_MODES[mode];
+      renderPomodoroUI();
+    });
+  });
+
+  if (btnPomodoroToggle) {
+    btnPomodoroToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePomodoroRunning();
+    });
+  }
+
+  if (btnPomodoroReset) {
+    btnPomodoroReset.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stopPomodoroInterval();
+      pomodoroRemaining = POMODORO_MODES[pomodoroMode] || POMODORO_MODES.focus;
+      renderPomodoroUI();
+    });
+  }
+
+  renderPomodoroUI();
+
+  // -------------------------------------------------------------
+  // Search Bar & Quick Search Engine Switcher (v3.1.0)
+  // -------------------------------------------------------------
+  const SEARCH_ENGINES = {
+    google: { name: 'Google', icon: 'fa-brands fa-google', url: q => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
+    youtube: { name: 'YouTube', icon: 'fa-brands fa-youtube', url: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` },
+    chatgpt: { name: 'ChatGPT', icon: 'fa-solid fa-wand-magic-sparkles', url: q => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
+    perplexity: { name: 'Perplexity', icon: 'fa-solid fa-compass', url: q => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
+    bing: { name: 'Bing', icon: 'fa-brands fa-microsoft', url: q => `https://www.bing.com/search?q=${encodeURIComponent(q)}` },
+    duckduckgo: { name: 'DuckDuckGo', icon: 'fa-solid fa-shield-halved', url: q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}` }
+  };
+
   const searchForm = document.getElementById('search-form');
   const searchBar = document.getElementById('search-bar');
   const searchInput = document.getElementById('search-input');
   const lensBtn = document.getElementById('btn-lens-search');
   const suggestionsBox = document.getElementById('search-suggestions');
+  const btnEngineSwitcher = document.getElementById('btn-engine-switcher');
+  const engineActiveIcon = document.getElementById('engine-active-icon');
+  const engineMenu = document.getElementById('engine-menu');
+  const engineOptions = document.querySelectorAll('#engine-menu .engine-option');
+
+  function getActiveEngine() {
+    return SEARCH_ENGINES[vutamoSettings.searchEngine] || SEARCH_ENGINES.google;
+  }
+
+  function applySearchEngineUI() {
+    const engineKey = SEARCH_ENGINES[vutamoSettings.searchEngine] ? vutamoSettings.searchEngine : 'google';
+    const eng = SEARCH_ENGINES[engineKey];
+    if (engineActiveIcon) {
+      engineActiveIcon.innerHTML = `<i class="${eng.icon}"></i>`;
+    }
+    engineOptions.forEach(opt => {
+      opt.classList.toggle('active', opt.dataset.engine === engineKey);
+    });
+    if (searchInput) {
+      searchInput.placeholder = t('searchPlaceholder', { engine: eng.name });
+    }
+  }
+
+  if (btnEngineSwitcher && engineMenu) {
+    btnEngineSwitcher.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearSuggestions();
+      const isOpen = engineMenu.classList.toggle('open');
+      btnEngineSwitcher.classList.toggle('active', isOpen);
+    });
+  }
+
+  engineOptions.forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const key = opt.dataset.engine;
+      if (key && SEARCH_ENGINES[key]) {
+        vutamoSettings.searchEngine = key;
+        saveVutamoSettings();
+        applySearchEngineUI();
+      }
+      if (engineMenu) engineMenu.classList.remove('open');
+      if (btnEngineSwitcher) btnEngineSwitcher.classList.remove('active');
+      if (searchInput) searchInput.focus();
+    });
+  });
+
+  applySearchEngineUI();
 
   if (searchBar && searchInput) {
     searchBar.addEventListener('click', (e) => {
-      if (e.target.closest('button') || e.target.closest('.search-suggestions')) return;
+      if (e.target.closest('button') || e.target.closest('.search-suggestions') || e.target.closest('.engine-menu')) return;
       searchInput.focus();
     });
   }
 
-  // Handle Form Submit (Search or Direct URL)
+  // Handle Form Submit (Search Engine or Direct URL)
   if (searchForm && searchInput) {
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -944,7 +1278,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      window.location.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      window.location.href = getActiveEngine().url(query);
     });
   }
 
@@ -1164,6 +1498,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  let draggedShortcutIdx = null;
+
+  function reorderShortcuts(fromIdx, toIdx) {
+    if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
+    if (fromIdx < 0 || toIdx < 0 || fromIdx >= userShortcuts.length || toIdx >= userShortcuts.length) return;
+    const [moved] = userShortcuts.splice(fromIdx, 1);
+    userShortcuts.splice(toIdx, 0, moved);
+    saveShortcuts();
+    renderShortcuts();
+  }
+
   function renderShortcuts() {
     if (!shortcutsGrid) return;
     shortcutsGrid.innerHTML = '';
@@ -1172,13 +1517,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = document.createElement('div');
       card.className = 'shortcut-card';
       card.title = item.title;
+      card.dataset.shortcutIndex = String(index);
+      card.setAttribute('draggable', 'true');
 
       // 3-dots Menu Button
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'shortcut-more-btn';
-      moreBtn.title = 'Options';
-      moreBtn.setAttribute('aria-label', 'Options');
+      moreBtn.title = t('options');
+      moreBtn.setAttribute('aria-label', t('options'));
       moreBtn.innerHTML = '<i class="fa-solid fa-ellipsis-vertical"></i>';
 
       // Dropdown menu (Edit & Delete)
@@ -1187,11 +1534,11 @@ document.addEventListener('DOMContentLoaded', () => {
       dropdown.innerHTML = `
         <button type="button" class="shortcut-dropdown-btn shortcut-edit-btn">
           <i class="fa-regular fa-pen-to-square"></i>
-          <span>Edit</span>
+          <span>${t('edit')}</span>
         </button>
         <button type="button" class="shortcut-dropdown-btn shortcut-delete-btn">
           <i class="fa-regular fa-trash-can"></i>
-          <span>Delete</span>
+          <span>${t('delete')}</span>
         </button>
       `;
 
@@ -1215,7 +1562,6 @@ document.addEventListener('DOMContentLoaded', () => {
       moreBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Close any other open dropdowns
         document.querySelectorAll('.shortcut-dropdown.open').forEach(d => {
           if (d !== dropdown) d.classList.remove('open');
         });
@@ -1223,17 +1569,132 @@ document.addEventListener('DOMContentLoaded', () => {
         dropdown.classList.toggle('open');
       });
 
+      // Desktop Drag & Drop Reordering (v3.1.0)
+      card.addEventListener('dragstart', (e) => {
+        if (e.target.closest('.shortcut-more-btn') || e.target.closest('.shortcut-dropdown')) {
+          e.preventDefault();
+          return;
+        }
+        draggedShortcutIdx = index;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(index));
+        setTimeout(() => card.classList.add('dragging'), 0);
+      });
+
+      card.addEventListener('dragover', (e) => {
+        if (draggedShortcutIdx === null || draggedShortcutIdx === index) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        card.classList.add('drag-over');
+      });
+
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+      });
+
+      card.addEventListener('drop', (e) => {
+        if (draggedShortcutIdx === null) return;
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        const from = draggedShortcutIdx;
+        draggedShortcutIdx = null;
+        reorderShortcuts(from, index);
+      });
+
+      card.addEventListener('dragend', () => {
+        draggedShortcutIdx = null;
+        card.classList.remove('dragging');
+        shortcutsGrid.querySelectorAll('.shortcut-card.drag-over').forEach(c => c.classList.remove('drag-over'));
+      });
+
+      // Mobile Touch Long-Press Drag Reordering (v3.1.0)
+      let touchHoldTimer = null;
+      let touchDragActive = false;
+      let touchGhostEl = null;
+      let touchTargetIdx = index;
+      let startX = 0;
+      let startY = 0;
+
+      function cancelShortcutTouchDrag(commit) {
+        if (touchHoldTimer) {
+          clearTimeout(touchHoldTimer);
+          touchHoldTimer = null;
+        }
+        if (touchGhostEl && touchGhostEl.parentNode) {
+          touchGhostEl.parentNode.removeChild(touchGhostEl);
+        }
+        touchGhostEl = null;
+        card.classList.remove('dragging');
+        shortcutsGrid.querySelectorAll('.shortcut-card.drag-over').forEach(c => c.classList.remove('drag-over'));
+        const wasActive = touchDragActive;
+        const target = touchTargetIdx;
+        touchDragActive = false;
+        if (wasActive && commit && target !== index) {
+          reorderShortcuts(index, target);
+        }
+      }
+
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || e.target.closest('.shortcut-more-btn') || e.target.closest('.shortcut-dropdown')) return;
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        touchTargetIdx = index;
+        touchHoldTimer = setTimeout(() => {
+          touchDragActive = true;
+          card.classList.add('dragging');
+          const rect = card.getBoundingClientRect();
+          touchGhostEl = card.cloneNode(true);
+          touchGhostEl.classList.remove('dragging');
+          touchGhostEl.classList.add('shortcut-touch-ghost');
+          touchGhostEl.style.width = `${rect.width}px`;
+          touchGhostEl.style.height = `${rect.height}px`;
+          touchGhostEl.style.left = `${startX}px`;
+          touchGhostEl.style.top = `${startY}px`;
+          document.body.appendChild(touchGhostEl);
+        }, 300);
+      }, { passive: true });
+
+      card.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        if (!touchDragActive) {
+          if (touchHoldTimer && Math.hypot(touch.clientX - startX, touch.clientY - startY) > 8) {
+            clearTimeout(touchHoldTimer);
+            touchHoldTimer = null;
+          }
+          return;
+        }
+        e.preventDefault();
+        if (touchGhostEl) {
+          touchGhostEl.style.left = `${touch.clientX}px`;
+          touchGhostEl.style.top = `${touch.clientY}px`;
+        }
+        const hit = document.elementFromPoint(touch.clientX, touch.clientY);
+        const overCard = hit ? hit.closest('.shortcut-card') : null;
+        shortcutsGrid.querySelectorAll('.shortcut-card.drag-over').forEach(c => c.classList.remove('drag-over'));
+        if (overCard && overCard !== card && overCard.dataset.shortcutIndex !== undefined) {
+          overCard.classList.add('drag-over');
+          touchTargetIdx = parseInt(overCard.dataset.shortcutIndex, 10);
+        }
+      }, { passive: false });
+
+      card.addEventListener('touchend', () => cancelShortcutTouchDrag(true));
+      card.addEventListener('touchcancel', () => cancelShortcutTouchDrag(false));
+
       // Link (Card Content)
       const link = document.createElement('a');
       link.className = 'shortcut-card-link';
       link.href = item.url;
       link.target = '_self';
+      link.setAttribute('draggable', 'false');
 
       // Logo
       const img = document.createElement('img');
       img.className = 'shortcut-logo-img';
       img.src = getShortcutLogo(item.url);
       img.alt = item.title;
+      img.setAttribute('draggable', 'false');
       img.onerror = () => {
         img.style.display = 'none';
         const fallback = document.createElement('div');
@@ -1255,6 +1716,10 @@ document.addEventListener('DOMContentLoaded', () => {
       card.appendChild(link);
 
       card.addEventListener('click', (e) => {
+        if (touchDragActive) {
+          e.preventDefault();
+          return;
+        }
         if (!e.target.closest('.shortcut-more-btn') && !e.target.closest('.shortcut-dropdown')) {
           window.location.href = item.url;
         }
@@ -1267,7 +1732,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (vutamoSettings.showAddShortcut !== false) {
       const addCard = document.createElement('div');
       addCard.className = 'add-shortcut-card';
-      addCard.title = 'Add shortcut';
+      addCard.title = t('addShortcut');
       addCard.setAttribute('role', 'button');
       addCard.setAttribute('tabindex', '0');
       addCard.innerHTML = `<span class="plus-icon"><i class="fa-solid fa-plus"></i></span>`;
@@ -1311,14 +1776,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!shortcutModalOverlay) return;
     editingShortcutIndex = index;
     if (index !== null && userShortcuts[index]) {
-      if (modalTitle) modalTitle.textContent = 'Edit shortcut';
+      if (modalTitle) modalTitle.textContent = t('editShortcut');
       if (shortcutNameInput) {
         shortcutNameInput.value = userShortcuts[index].title;
         checkArabicModalInput(shortcutNameInput);
       }
       if (shortcutUrlInput) shortcutUrlInput.value = userShortcuts[index].url;
     } else {
-      if (modalTitle) modalTitle.textContent = 'Add shortcut';
+      if (modalTitle) modalTitle.textContent = t('addShortcut');
       if (shortcutNameInput) {
         shortcutNameInput.value = '';
         checkArabicModalInput(shortcutNameInput);
@@ -1447,7 +1912,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const quranVerseSection = document.getElementById('quran-verse-section');
   const quranVerseText = document.getElementById('quran-verse-text');
   const quranVerseSurah = document.getElementById('quran-verse-surah');
+  const btnCopyQuran = document.getElementById('btn-copy-quran');
   let currentQuranIdx = -1;
+
+  function getDailyQuranIndex() {
+    const now = new Date();
+    const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    return daySeed % QURAN_VERSES.length;
+  }
 
   function pickNextQuranIndex(excludeIdx) {
     if (QURAN_VERSES.length <= 1) return 0;
@@ -1473,26 +1945,86 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (_) { }
   }
 
-  function initQuranVerse() {
-    if (!quranVerseText) return;
+  function refreshQuranVerseForMode() {
+    if (vutamoSettings.quranMode === 'daily') {
+      renderQuranVerse(getDailyQuranIndex());
+      return;
+    }
     let lastIdx = -1;
     try {
       const saved = parseInt(localStorage.getItem(STORAGE_KEY_LAST_QURAN), 10);
       if (!Number.isNaN(saved)) lastIdx = saved;
     } catch (_) { }
     renderQuranVerse(pickNextQuranIndex(lastIdx));
+  }
 
-    if (quranVerseText) {
-      quranVerseText.addEventListener('click', () => {
-        if (!quranVerseSection) {
-          renderQuranVerse(pickNextQuranIndex(currentQuranIdx));
-          return;
-        }
-        quranVerseSection.classList.add('fading');
+  function copyCurrentQuranVerse() {
+    const verse = QURAN_VERSES[currentQuranIdx];
+    if (!verse) return;
+    const textToCopy = `\uFD3F ${verse.text} \uFD3E — ${verse.surah}`;
+
+    const onCopied = () => {
+      showToast(t('quranCopied'));
+      if (btnCopyQuran) {
+        btnCopyQuran.classList.add('copied');
+        const icon = btnCopyQuran.querySelector('i');
+        if (icon) icon.className = 'fa-solid fa-check';
         setTimeout(() => {
-          renderQuranVerse(pickNextQuranIndex(currentQuranIdx));
-          quranVerseSection.classList.remove('fading');
-        }, 200);
+          btnCopyQuran.classList.remove('copied');
+          if (icon) icon.className = 'fa-regular fa-copy';
+        }, 1500);
+      }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textToCopy).then(onCopied).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = textToCopy;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          onCopied();
+        } catch (_) { }
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = textToCopy;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        onCopied();
+      } catch (_) { }
+    }
+  }
+
+  function initQuranVerse() {
+    if (!quranVerseText) return;
+    refreshQuranVerseForMode();
+
+    quranVerseText.addEventListener('click', () => {
+      if (!quranVerseSection) {
+        renderQuranVerse(pickNextQuranIndex(currentQuranIdx));
+        return;
+      }
+      quranVerseSection.classList.add('fading');
+      setTimeout(() => {
+        renderQuranVerse(pickNextQuranIndex(currentQuranIdx));
+        quranVerseSection.classList.remove('fading');
+      }, 200);
+    });
+
+    if (btnCopyQuran) {
+      btnCopyQuran.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyCurrentQuranVerse();
       });
     }
   }
@@ -1500,12 +2032,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initQuranVerse();
 
   // -------------------------------------------------------------
-  // Weather Display with City Detection & Caching (Icon Based)
+  // Weather Display with °C/°F Unit & Auto/Manual City (v3.1.0)
   // -------------------------------------------------------------
   const weatherIconEl = document.getElementById('weather-icon');
   const weatherTempEl = document.getElementById('weather-temp');
   const weatherCityEl = document.getElementById('weather-city');
   const STORAGE_KEY_WEATHER = 'vutamo_weather_data';
+  let latestWeatherData = null;
 
   const SUN_SVG = `<svg class="weather-sun-svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#FFC107" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5" fill="#FFC107"></circle><line x1="12" y1="1.5" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22.5"></line><line x1="4.5" y1="4.5" x2="6.3" y2="6.3"></line><line x1="17.7" y1="17.7" x2="19.5" y2="19.5"></line><line x1="1.5" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22.5" y2="12"></line><line x1="4.5" y1="19.5" x2="6.3" y2="17.7"></line><line x1="17.7" y1="6.3" x2="19.5" y2="4.5"></line></svg>`;
 
@@ -1516,8 +2049,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return isDay ? SUN_SVG : MOON_SVG;
     }
     if (code >= 2 && code <= 3) {
-      return isDay 
-        ? '<i class="fa-solid fa-cloud-sun weather-icon-partly"></i>' 
+      return isDay
+        ? '<i class="fa-solid fa-cloud-sun weather-icon-partly"></i>'
         : '<i class="fa-solid fa-cloud weather-icon-cloud"></i>';
     }
     if (code === 45 || code === 48) {
@@ -1538,42 +2071,88 @@ document.addEventListener('DOMContentLoaded', () => {
     return isDay ? SUN_SVG : MOON_SVG;
   }
 
+  function formatTemperature(tempC) {
+    if (typeof tempC !== 'number' || Number.isNaN(tempC)) {
+      return vutamoSettings.weatherUnit === 'F' ? '--°F' : '--°C';
+    }
+    if (vutamoSettings.weatherUnit === 'F') {
+      return `${Math.round((tempC * 9) / 5 + 32)}°F`;
+    }
+    return `${Math.round(tempC)}°C`;
+  }
+
   function renderWeatherUI(weather) {
     if (!weather) return;
-    if (weatherTempEl) weatherTempEl.textContent = `${Math.round(weather.temp)}°C`;
+    latestWeatherData = weather;
+    if (weatherTempEl) weatherTempEl.textContent = formatTemperature(weather.temp);
     if (weatherCityEl) weatherCityEl.textContent = weather.city || '';
     if (weatherIconEl) weatherIconEl.innerHTML = getWeatherIconHtml(weather.code, weather.isDay);
   }
 
-  async function fetchWeather() {
+  async function fetchWeatherByCoords(lat, lon, city, mode, query) {
+    const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+    if (!weatherRes.ok) return null;
+    const weatherData = await weatherRes.json();
+    if (!weatherData.current_weather) return null;
+
+    const current = weatherData.current_weather;
+    const weatherObj = {
+      city,
+      temp: current.temperature,
+      code: current.weathercode,
+      isDay: current.is_day === 1,
+      mode: mode || 'auto',
+      query: query || '',
+      timestamp: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEY_WEATHER, JSON.stringify(weatherObj));
+    renderWeatherUI(weatherObj);
+    return weatherObj;
+  }
+
+  async function fetchWeatherForCity(cityQuery, notify = false) {
+    const trimmed = (cityQuery || '').trim();
+    if (!trimmed) return false;
     try {
-      // 1. Get city & coordinates via IP
+      const lang = vutamoSettings.language || 'en';
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=1&language=${encodeURIComponent(lang)}&format=json`;
+      const geoRes = await fetch(geoUrl);
+      if (!geoRes.ok) {
+        if (notify) showToast(t('weatherCityNotFound'), 'error');
+        return false;
+      }
+      const geoData = await geoRes.json();
+      const first = geoData && Array.isArray(geoData.results) ? geoData.results[0] : null;
+      if (!first) {
+        if (notify) showToast(t('weatherCityNotFound'), 'error');
+        return false;
+      }
+      const displayCity = first.name || trimmed;
+      const result = await fetchWeatherByCoords(first.latitude, first.longitude, displayCity, 'manual', trimmed);
+      if (result && notify) {
+        showToast(t('weatherCityUpdated', { city: displayCity }));
+      }
+      return !!result;
+    } catch (err) {
+      console.warn('Manual city weather fetch error:', err);
+      if (notify) showToast(t('weatherCityNotFound'), 'error');
+      return false;
+    }
+  }
+
+  async function fetchWeather() {
+    if (vutamoSettings.weatherLocationMode === 'manual' && vutamoSettings.weatherManualCity) {
+      await fetchWeatherForCity(vutamoSettings.weatherManualCity, false);
+      return;
+    }
+    try {
       const geoRes = await fetch('https://ipwho.is/');
       if (!geoRes.ok) return;
       const geoData = await geoRes.json();
       if (!geoData.success) return;
 
       const city = geoData.city || geoData.region || 'Muscat';
-      const lat = geoData.latitude;
-      const lon = geoData.longitude;
-
-      // 2. Get live weather from Open-Meteo
-      const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-      if (!weatherRes.ok) return;
-      const weatherData = await weatherRes.json();
-      if (!weatherData.current_weather) return;
-
-      const current = weatherData.current_weather;
-      const weatherObj = {
-        city: city,
-        temp: current.temperature,
-        code: current.weathercode,
-        isDay: current.is_day === 1,
-        timestamp: Date.now()
-      };
-
-      localStorage.setItem(STORAGE_KEY_WEATHER, JSON.stringify(weatherObj));
-      renderWeatherUI(weatherObj);
+      await fetchWeatherByCoords(geoData.latitude, geoData.longitude, city, 'auto', '');
     } catch (err) {
       console.warn('Weather fetch error:', err);
     }
@@ -1584,14 +2163,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const cached = localStorage.getItem(STORAGE_KEY_WEATHER);
       if (cached) {
         const parsed = JSON.parse(cached);
-        renderWeatherUI(parsed);
-        // Refresh if older than 30 mins
-        if (Date.now() - parsed.timestamp > 30 * 60 * 1000) {
-          fetchWeather();
+        const modeMatches = (parsed.mode || 'auto') === (vutamoSettings.weatherLocationMode || 'auto') &&
+          (vutamoSettings.weatherLocationMode !== 'manual' || parsed.query === vutamoSettings.weatherManualCity);
+        if (modeMatches) {
+          renderWeatherUI(parsed);
+          if (Date.now() - parsed.timestamp > 30 * 60 * 1000) {
+            fetchWeather();
+          }
+          return;
         }
-      } else {
-        fetchWeather();
       }
+      fetchWeather();
     } catch (_) {
       fetchWeather();
     }
@@ -1600,7 +2182,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initWeather();
 
   // -------------------------------------------------------------
-  // Bottom-Left Keyboard Typewriter Greeting (Caveat Font)
+  // Bottom-Left Keyboard Typewriter Greeting (Localized - v3.1.0)
   // -------------------------------------------------------------
   const greetingTextEl = document.getElementById('greeting-text');
   const typewriterCursorEl = document.querySelector('.typewriter-cursor');
@@ -1608,21 +2190,26 @@ document.addEventListener('DOMContentLoaded', () => {
   function getTimeGreeting() {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 12) {
-      return 'Good Morning';
+      return t('greetingMorning');
     } else if (hour >= 12 && hour < 17) {
-      return 'Good Afternoon';
+      return t('greetingAfternoon');
     } else if (hour >= 17 && hour < 22) {
-      return 'Good Evening';
+      return t('greetingEvening');
     } else {
-      return 'Good Night';
+      return t('greetingNight');
     }
   }
 
   let currentGreetingStr = '';
   let isTypingGreeting = false;
+  let greetingTimerId = null;
 
   function typeWriterGreeting(targetText, speed = 85) {
     if (!greetingTextEl) return;
+    if (greetingTimerId) {
+      clearTimeout(greetingTimerId);
+      greetingTimerId = null;
+    }
     isTypingGreeting = true;
     greetingTextEl.textContent = '';
     if (typewriterCursorEl) typewriterCursorEl.classList.remove('hidden');
@@ -1632,20 +2219,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (i < targetText.length) {
         greetingTextEl.textContent += targetText.charAt(i);
         i++;
-        // Natural keyboard typing jitter
         const delay = speed + (Math.random() * 40 - 20);
-        setTimeout(typeChar, delay);
+        greetingTimerId = setTimeout(typeChar, delay);
       } else {
         currentGreetingStr = targetText;
         isTypingGreeting = false;
-        // Fade out and remove cursor line after finishing
-        setTimeout(() => {
+        greetingTimerId = setTimeout(() => {
           if (typewriterCursorEl) typewriterCursorEl.classList.add('hidden');
         }, 800);
       }
     }
 
-    setTimeout(typeChar, 300);
+    greetingTimerId = setTimeout(typeChar, 220);
   }
 
   function initGreeting() {
@@ -1663,22 +2248,36 @@ document.addEventListener('DOMContentLoaded', () => {
   initGreeting();
 
   // -------------------------------------------------------------
-  // Settings Drawer Controller & Event Listeners
+  // Settings Drawer Controller & Event Listeners (v3.1.0)
   // -------------------------------------------------------------
   const btnSettings = document.getElementById('btn-settings');
   const settingsDrawer = document.getElementById('settings-drawer');
   const settingsDrawerOverlay = document.getElementById('settings-drawer-overlay');
   const btnCloseSettings = document.getElementById('btn-close-settings');
 
+  const languageBtns = document.querySelectorAll('#language-control .lang-btn');
   const clockFormatBtns = document.querySelectorAll('#clock-format-control .segment-btn');
+  const dateCalendarBtns = document.querySelectorAll('#date-calendar-control .segment-btn');
+  const quranModeBtns = document.querySelectorAll('#quran-mode-control .segment-btn');
+  const quranSizeBtns = document.querySelectorAll('#quran-size-control .segment-btn');
+  const weatherUnitBtns = document.querySelectorAll('#weather-unit-control .segment-btn');
+  const weatherLocationBtns = document.querySelectorAll('#weather-location-control .segment-btn');
+  const weatherCityGroup = document.getElementById('weather-city-group');
+  const inputWeatherCity = document.getElementById('input-weather-city');
+  const btnApplyCity = document.getElementById('btn-apply-city');
   const toggleClockSeconds = document.getElementById('toggle-clock-seconds');
   const toggleBgBlur = document.getElementById('toggle-bg-blur');
   const blurSliderGroup = document.getElementById('blur-slider-group');
   const inputBlurAmount = document.getElementById('input-blur-amount');
   const blurValBadge = document.getElementById('blur-val-badge');
+  const inputDimAmount = document.getElementById('input-dim-amount');
+  const dimValBadge = document.getElementById('dim-val-badge');
   const btnShowAllElements = document.getElementById('btn-show-all-elements');
+  const btnExportSettings = document.getElementById('btn-export-settings');
+  const btnImportSettings = document.getElementById('btn-import-settings');
+  const inputImportSettings = document.getElementById('input-import-settings');
 
-  // Background Settings Elements (v2.1.0)
+  // Background Settings Elements
   const btnResetBg = document.getElementById('btn-reset-bg');
   const bgStatusText = document.getElementById('bg-status-text');
   const bgTypeBadge = document.getElementById('bg-type-badge');
@@ -1692,11 +2291,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (settingsDrawerOverlay) settingsDrawerOverlay.classList.add('open');
     if (btnSettings) btnSettings.classList.add('active');
 
-    // Close any other open panels (Google Apps, Account)
     if (appsMenu) appsMenu.classList.remove('open');
     if (appsBtn) appsBtn.classList.remove('active');
     if (accountCard) accountCard.classList.remove('open');
     if (accountBtn) accountBtn.classList.remove('active');
+    if (pomodoroCard) pomodoroCard.classList.remove('open');
+    if (btnPomodoroPill) btnPomodoroPill.classList.remove('active');
   }
 
   function closeSettingsDrawer() {
@@ -1735,27 +2335,70 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Apply active UI language across all static & dynamic labels (Quran stays Arabic!)
+  function applyLanguage() {
+    const dict = getDict();
+    const lang = (window.VUTAMO_I18N && window.VUTAMO_I18N[vutamoSettings.language]) ? vutamoSettings.language : 'en';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dict.dir || 'ltr';
+    document.title = t('pageTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) el.title = t(key);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key) el.setAttribute('aria-label', t(key));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.setAttribute('placeholder', t(key));
+    });
+
+    applySearchEngineUI();
+    renderPomodoroUI();
+    updateClock();
+    renderShortcuts();
+    if (!latestWeatherData && weatherCityEl) {
+      weatherCityEl.textContent = t('weatherLoading');
+    }
+    const nextGreeting = getTimeGreeting();
+    if (nextGreeting !== currentGreetingStr) {
+      typeWriterGreeting(nextGreeting);
+    }
+  }
+
   // Update Settings UI elements to match current state
   function syncSettingsUI() {
     const bgType = vutamoSettings.bgType || 'default';
 
-    // 0. Background status text, badge & active button highlight
+    // Language active pill
+    languageBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === (vutamoSettings.language || 'en'));
+    });
+
+    // Background status text, badge & active button highlight
     if (bgStatusText) {
       const fallbackName = bgType === 'default'
-        ? 'Default Live Motion'
-        : (bgType === 'image' ? 'Custom Image' : 'Custom Video');
-      bgStatusText.textContent = vutamoSettings.bgName || fallbackName;
+        ? t('defaultLiveMotion')
+        : (bgType === 'image' ? t('customImage') : t('customVideo'));
+      bgStatusText.textContent = (bgType === 'default' || !vutamoSettings.bgName) ? fallbackName : vutamoSettings.bgName;
     }
     if (bgTypeBadge) {
       bgTypeBadge.classList.remove('is-image', 'is-video');
       if (bgType === 'image') {
-        bgTypeBadge.textContent = 'Image';
+        bgTypeBadge.textContent = t('badgeImage');
         bgTypeBadge.classList.add('is-image');
       } else if (bgType === 'custom_video') {
-        bgTypeBadge.textContent = 'Video';
+        bgTypeBadge.textContent = t('badgeVideo');
         bgTypeBadge.classList.add('is-video');
       } else {
-        bgTypeBadge.textContent = 'Default';
+        bgTypeBadge.textContent = t('badgeDefault');
       }
     }
     if (btnUploadImage) {
@@ -1765,17 +2408,18 @@ document.addEventListener('DOMContentLoaded', () => {
       btnUploadVideo.classList.toggle('active', bgType === 'custom_video');
     }
 
-    // 1. Clock format segmented buttons
+    // Clock format, seconds & date calendar
     clockFormatBtns.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.format === vutamoSettings.clockFormat);
     });
-
-    // Clock seconds toggle
     if (toggleClockSeconds) {
       toggleClockSeconds.checked = !!vutamoSettings.showSeconds;
     }
+    dateCalendarBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.calendar === (vutamoSettings.dateCalendar || 'gregorian'));
+    });
 
-    // 2. Blur toggle & slider
+    // Blur & Dimmer
     if (toggleBgBlur) {
       toggleBgBlur.checked = !!vutamoSettings.bgBlurEnabled;
     }
@@ -1788,8 +2432,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if (blurValBadge) {
       blurValBadge.textContent = `${vutamoSettings.bgBlurAmount || 8}px`;
     }
+    const dimVal = Math.min(70, Math.max(0, Number(vutamoSettings.bgDimAmount) || 0));
+    if (inputDimAmount) {
+      inputDimAmount.value = dimVal;
+    }
+    if (dimValBadge) {
+      dimValBadge.textContent = `${dimVal}%`;
+    }
 
-    // 3. Interface visibility toggles (v3.0.0)
+    // Quran verse customization
+    quranModeBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.qmode === (vutamoSettings.quranMode || 'tab'));
+    });
+    quranSizeBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.qsize === (vutamoSettings.quranFontSize || 'md'));
+    });
+
+    // Weather unit & location
+    weatherUnitBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.unit === (vutamoSettings.weatherUnit || 'C'));
+    });
+    const locMode = vutamoSettings.weatherLocationMode || 'auto';
+    weatherLocationBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.loc === locMode);
+    });
+    if (weatherCityGroup) {
+      weatherCityGroup.classList.toggle('hidden', locMode !== 'manual');
+    }
+    if (inputWeatherCity && vutamoSettings.weatherManualCity && document.activeElement !== inputWeatherCity) {
+      inputWeatherCity.value = vutamoSettings.weatherManualCity;
+    }
+
+    // Interface visibility toggles
     let anyHidden = false;
     VISIBILITY_ELEMENTS.forEach(({ key, toggleId }) => {
       const visible = vutamoSettings[key] !== false;
@@ -2120,7 +2794,243 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Interface visibility toggles (Top bar, Clock, Date, Weather, Search, Shortcuts, Greeting - v3.0.0)
+  // Language selection (7 languages - v3.1.0)
+  languageBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.lang;
+      if (lang && vutamoSettings.language !== lang) {
+        vutamoSettings.language = lang;
+        saveVutamoSettings();
+        applyLanguage();
+        syncSettingsUI();
+      }
+    });
+  });
+
+  // Background Dimmer slider (v3.1.0)
+  if (inputDimAmount) {
+    inputDimAmount.addEventListener('input', () => {
+      const val = Math.min(70, Math.max(0, parseInt(inputDimAmount.value, 10) || 0));
+      vutamoSettings.bgDimAmount = val;
+      if (dimValBadge) dimValBadge.textContent = `${val}%`;
+      applyBgDim();
+    });
+
+    inputDimAmount.addEventListener('change', () => {
+      saveVutamoSettings();
+    });
+  }
+
+  // Date Calendar mode (Gregorian / Hijri / Both - v3.1.0)
+  dateCalendarBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cal = btn.dataset.calendar;
+      if (cal && vutamoSettings.dateCalendar !== cal) {
+        vutamoSettings.dateCalendar = cal;
+        saveVutamoSettings();
+        syncSettingsUI();
+        updateClock();
+      }
+    });
+  });
+
+  // Quranic Verse Mode & Font Size (v3.1.0)
+  quranModeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.qmode;
+      if (mode && vutamoSettings.quranMode !== mode) {
+        vutamoSettings.quranMode = mode;
+        saveVutamoSettings();
+        syncSettingsUI();
+        refreshQuranVerseForMode();
+      }
+    });
+  });
+
+  quranSizeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sz = btn.dataset.qsize;
+      if (sz && vutamoSettings.quranFontSize !== sz) {
+        vutamoSettings.quranFontSize = sz;
+        saveVutamoSettings();
+        applyQuranFontSize();
+        syncSettingsUI();
+      }
+    });
+  });
+
+  // Weather Unit (°C / °F) & Location Mode (Auto / Manual - v3.1.0)
+  weatherUnitBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const unit = btn.dataset.unit;
+      if (unit && vutamoSettings.weatherUnit !== unit) {
+        vutamoSettings.weatherUnit = unit;
+        saveVutamoSettings();
+        syncSettingsUI();
+        if (latestWeatherData) {
+          renderWeatherUI(latestWeatherData);
+        } else if (weatherTempEl) {
+          weatherTempEl.textContent = formatTemperature(NaN);
+        }
+      }
+    });
+  });
+
+  weatherLocationBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const loc = btn.dataset.loc;
+      if (!loc || vutamoSettings.weatherLocationMode === loc) return;
+      vutamoSettings.weatherLocationMode = loc;
+      saveVutamoSettings();
+      syncSettingsUI();
+      if (loc === 'auto') {
+        localStorage.removeItem(STORAGE_KEY_WEATHER);
+        fetchWeather();
+      } else if (inputWeatherCity) {
+        inputWeatherCity.focus();
+      }
+    });
+  });
+
+  async function applyManualCityWeather() {
+    if (!inputWeatherCity) return;
+    const city = inputWeatherCity.value.trim();
+    if (!city) {
+      inputWeatherCity.focus();
+      return;
+    }
+    vutamoSettings.weatherLocationMode = 'manual';
+    vutamoSettings.weatherManualCity = city;
+    saveVutamoSettings();
+    syncSettingsUI();
+    await fetchWeatherForCity(city, true);
+  }
+
+  if (btnApplyCity) {
+    btnApplyCity.addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyManualCityWeather();
+    });
+  }
+
+  if (inputWeatherCity) {
+    inputWeatherCity.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyManualCityWeather();
+      }
+    });
+  }
+
+  // Backup Export / Import JSON (v3.1.0)
+  function exportBackupJSON() {
+    try {
+      const payload = {
+        app: 'vutamo-appearance',
+        version: '3.1.0',
+        exportedAt: new Date().toISOString(),
+        settings: vutamoSettings,
+        shortcuts: userShortcuts,
+        favoritesOrder: JSON.parse(localStorage.getItem(STORAGE_KEY_FAVORITES) || 'null'),
+        allAppsOrder: JSON.parse(localStorage.getItem(STORAGE_KEY_ALL_APPS) || 'null'),
+        profile: {
+          name: localStorage.getItem(STORAGE_KEY_NAME) || 'User',
+          email: localStorage.getItem(STORAGE_KEY_EMAIL) || 'user@user.com',
+          avatar: localStorage.getItem(STORAGE_KEY_AVATAR) || ''
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      a.href = url;
+      a.download = `vutamo-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(t('backupExported'));
+    } catch (err) {
+      console.error('Export backup error:', err);
+      showToast(t('backupInvalid'), 'error');
+    }
+  }
+
+  function importBackupJSON(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || typeof data !== 'object' || (!data.settings && !data.shortcuts)) {
+          showToast(t('backupInvalid'), 'error');
+          return;
+        }
+        if (data.settings && typeof data.settings === 'object') {
+          Object.keys(vutamoSettings).forEach(k => {
+            if (k in data.settings && k !== 'bgType' && k !== 'bgName') {
+              vutamoSettings[k] = data.settings[k];
+            }
+          });
+          saveVutamoSettings();
+        }
+        if (Array.isArray(data.shortcuts)) {
+          userShortcuts = data.shortcuts.filter(s => s && typeof s.title === 'string' && typeof s.url === 'string');
+          saveShortcuts();
+        }
+        if (Array.isArray(data.favoritesOrder)) {
+          localStorage.setItem(STORAGE_KEY_FAVORITES, JSON.stringify(data.favoritesOrder));
+        }
+        if (Array.isArray(data.allAppsOrder)) {
+          localStorage.setItem(STORAGE_KEY_ALL_APPS, JSON.stringify(data.allAppsOrder));
+        }
+        if (data.profile && typeof data.profile === 'object') {
+          if (typeof data.profile.name === 'string') localStorage.setItem(STORAGE_KEY_NAME, data.profile.name);
+          if (typeof data.profile.email === 'string') localStorage.setItem(STORAGE_KEY_EMAIL, data.profile.email);
+          if (typeof data.profile.avatar === 'string') localStorage.setItem(STORAGE_KEY_AVATAR, data.profile.avatar);
+        }
+
+        applyBgBlur();
+        applyBgDim();
+        applyQuranFontSize();
+        applyInterfaceVisibility(true);
+        restoreAppsOrder();
+        loadUserProfile();
+        refreshQuranVerseForMode();
+        applyLanguage();
+        syncSettingsUI();
+        initWeather();
+        showToast(t('backupImported'));
+      } catch (err) {
+        console.error('Import backup error:', err);
+        showToast(t('backupInvalid'), 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  if (btnExportSettings) {
+    btnExportSettings.addEventListener('click', (e) => {
+      e.stopPropagation();
+      exportBackupJSON();
+    });
+  }
+
+  if (btnImportSettings && inputImportSettings) {
+    btnImportSettings.addEventListener('click', (e) => {
+      e.stopPropagation();
+      inputImportSettings.click();
+    });
+
+    inputImportSettings.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      inputImportSettings.value = '';
+      if (!file) return;
+      importBackupJSON(file);
+    });
+  }
+
+  // Interface visibility toggles (9 elements - v3.1.0)
   VISIBILITY_ELEMENTS.forEach(({ key, toggleId }) => {
     const toggleEl = document.getElementById(toggleId);
     if (!toggleEl) return;
@@ -2141,10 +3051,11 @@ document.addEventListener('DOMContentLoaded', () => {
       saveVutamoSettings();
       applyInterfaceVisibility(true);
       syncSettingsUI();
-      showToast('All interface elements restored');
+      showToast(t('toastAllRestored'));
     });
   }
 
+  applyLanguage();
   syncSettingsUI();
 });
 

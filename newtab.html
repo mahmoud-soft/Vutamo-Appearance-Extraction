@@ -13,19 +13,63 @@
 </head>
 
 <body>
-  <!-- Background Elements (Live Video & Custom Wallpaper) -->
+  <!-- Background Elements (Live Video, Custom Wallpaper & Dimmer Overlay) -->
   <video id="bg-video" autoplay muted loop playsinline></video>
   <div id="bg-image" class="bg-image"></div>
+  <div id="bg-dim-overlay" class="bg-dim-overlay" aria-hidden="true"></div>
   <script src="js/bg-preload.js"></script>
+
+  <!-- Compact Pomodoro Focus Timer (Top-Left - v3.1.0) -->
+  <div class="pomodoro-wrapper" id="pomodoro-wrapper">
+    <button type="button" class="pomodoro-pill" id="btn-pomodoro-pill" data-i18n-title="pomodoroTitle"
+      data-i18n-aria="pomodoroTitle" title="Focus Timer" aria-label="Focus Timer">
+      <span class="pomodoro-dot" id="pomodoro-dot"></span>
+      <i class="fa-solid fa-stopwatch pomodoro-pill-icon"></i>
+      <span class="pomodoro-pill-time" id="pomodoro-pill-time" dir="ltr">25:00</span>
+    </button>
+
+    <div class="pomodoro-card" id="pomodoro-card">
+      <div class="pomodoro-card-header">
+        <div class="pomodoro-card-title">
+          <i class="fa-solid fa-stopwatch"></i>
+          <span data-i18n="pomodoroTitle">Focus Timer</span>
+        </div>
+        <button type="button" class="pomodoro-close-btn" id="btn-close-pomodoro" data-i18n-title="close"
+          data-i18n-aria="close" title="Close" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="pomodoro-modes" id="pomodoro-modes">
+        <button type="button" class="pomodoro-mode-btn active" data-mode="focus" data-i18n="pomodoroFocus">Focus</button>
+        <button type="button" class="pomodoro-mode-btn" data-mode="short" data-i18n="pomodoroShortBreak">Short Break</button>
+        <button type="button" class="pomodoro-mode-btn" data-mode="long" data-i18n="pomodoroLongBreak">Long Break</button>
+      </div>
+
+      <div class="pomodoro-display" id="pomodoro-display" dir="ltr">25:00</div>
+
+      <div class="pomodoro-actions">
+        <button type="button" class="pomodoro-btn-primary" id="btn-pomodoro-toggle">
+          <i class="fa-solid fa-play" id="pomodoro-toggle-icon"></i>
+          <span id="pomodoro-toggle-label" data-i18n="pomodoroStart">Start</span>
+        </button>
+        <button type="button" class="pomodoro-btn-secondary" id="btn-pomodoro-reset" data-i18n-title="pomodoroReset"
+          data-i18n-aria="pomodoroReset" title="Reset" aria-label="Reset">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Google Header Elements -->
   <nav class="google-bar">
-    <a href="https://mail.google.com" class="google-link" target="_self">Gmail</a>
-    <a href="https://images.google.com" class="google-link" target="_self">Images</a>
+    <a href="https://mail.google.com" class="google-link" target="_self" data-i18n="gmail">Gmail</a>
+    <a href="https://images.google.com" class="google-link" target="_self" data-i18n="images">Images</a>
 
     <!-- Google Apps (9 Dots Grid) -->
     <div class="google-apps-wrapper">
-      <button id="btn-google-apps" class="google-icon-btn" title="Google apps" aria-label="Google apps">
+      <button id="btn-google-apps" class="google-icon-btn" data-i18n-title="googleApps" data-i18n-aria="googleApps"
+        title="Google apps" aria-label="Google apps">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
           <circle cx="5" cy="5" r="2"></circle>
           <circle cx="12" cy="5" r="2"></circle>
@@ -45,9 +89,9 @@
           <!-- Your favorites section (Account excluded) -->
           <div class="favorites-box">
             <div class="favorites-header">
-              <span>Your favorites</span>
-              <button id="btn-edit-favorites" class="favorites-pen-btn" title="Edit favorites"
-                aria-label="Edit favorites">
+              <span data-i18n="yourFavorites">Your favorites</span>
+              <button id="btn-edit-favorites" class="favorites-pen-btn" data-i18n-title="editFavorites"
+                data-i18n-aria="editFavorites" title="Edit favorites" aria-label="Edit favorites">
                 <i class="fa-solid fa-pen"></i>
               </button>
             </div>
@@ -217,11 +261,23 @@
               <img class="app-logo" src="assets/logos/flow.png" alt="Google Flow">
               <span>Flow</span>
             </a>
+            <a href="https://gemini.google.com" class="app-item" data-app-id="gemini" target="_self">
+              <img class="app-logo" src="assets/logos/gemini.png" alt="Gemini">
+              <span>Gemini</span>
+            </a>
+            <a href="https://notebooklm.google.com" class="app-item" data-app-id="notebooklm" target="_self">
+              <img class="app-logo" src="assets/logos/notebooklm.png" alt="NotebookLM">
+              <span>NotebookLM</span>
+            </a>
+            <a href="https://aistudio.google.com" class="app-item" data-app-id="aistudio" target="_self">
+              <img class="app-logo" src="assets/logos/aistudio.png" alt="Google AI Studio">
+              <span>AI Studio</span>
+            </a>
           </div>
 
           <!-- More from Google Button -->
           <div class="apps-more-box">
-            <a href="https://about.google/products/" target="_self" class="apps-more-btn">
+            <a href="https://about.google/products/" target="_self" class="apps-more-btn" data-i18n="moreFromGoogle">
               More from Google
             </a>
           </div>
@@ -231,14 +287,16 @@
 
     <!-- Google Account Avatar Button & Exact Card -->
     <div class="google-account-wrapper">
-      <button id="btn-google-account" class="google-avatar-btn" title="Google Account" aria-label="Google Account">
+      <button id="btn-google-account" class="google-avatar-btn" data-i18n-title="googleAccount"
+        data-i18n-aria="googleAccount" title="Google Account" aria-label="Google Account">
         <div class="google-avatar-circle" id="google-avatar-circle">U</div>
       </button>
 
       <!-- Exact Google Account Card Popup -->
       <div id="google-account-card" class="google-account-card">
         <!-- Close Button (Font Awesome xmark) -->
-        <button id="btn-close-account" class="account-close-btn" title="Close" aria-label="Close">
+        <button id="btn-close-account" class="account-close-btn" data-i18n-title="close" data-i18n-aria="close"
+          title="Close" aria-label="Close">
           <i class="fa-solid fa-xmark"></i>
         </button>
 
@@ -255,7 +313,8 @@
           <div class="account-info-col">
             <div class="account-name-row">
               <div class="account-name" id="account-name">User</div>
-              <button type="button" class="account-edit-btn" id="btn-edit-profile" title="Edit name & email" aria-label="Edit profile">
+              <button type="button" class="account-edit-btn" id="btn-edit-profile" data-i18n-title="editProfile"
+                data-i18n-aria="editProfile" title="Edit name & email" aria-label="Edit profile">
                 <i class="fa-solid fa-pen"></i>
               </button>
             </div>
@@ -266,16 +325,16 @@
         <!-- Inline Profile Edit Box -->
         <form class="account-edit-box hidden" id="account-edit-box">
           <div class="account-edit-field">
-            <label for="input-profile-name">Name</label>
+            <label for="input-profile-name" data-i18n="name">Name</label>
             <input type="text" id="input-profile-name" placeholder="User" autocomplete="off" spellcheck="false">
           </div>
           <div class="account-edit-field">
-            <label for="input-profile-email">Email</label>
+            <label for="input-profile-email" data-i18n="email">Email</label>
             <input type="email" id="input-profile-email" placeholder="user@user.com" autocomplete="off" spellcheck="false">
           </div>
           <div class="account-edit-actions">
-            <button type="button" class="account-edit-btn-cancel" id="btn-cancel-edit-profile">Cancel</button>
-            <button type="submit" class="account-edit-btn-save" id="btn-save-edit-profile">Save</button>
+            <button type="button" class="account-edit-btn-cancel" id="btn-cancel-edit-profile" data-i18n="cancel">Cancel</button>
+            <button type="submit" class="account-edit-btn-save" id="btn-save-edit-profile" data-i18n="save">Save</button>
           </div>
         </form>
 
@@ -285,7 +344,7 @@
             <div class="action-row-icon">
               <i class="fa-solid fa-circle-plus"></i>
             </div>
-            <span>Add another account</span>
+            <span data-i18n="addAccount">Add another account</span>
           </a>
 
           <div class="action-divider"></div>
@@ -294,7 +353,7 @@
             <div class="action-row-icon">
               <i class="fa-solid fa-arrow-right-from-bracket"></i>
             </div>
-            <span>Sign out</span>
+            <span data-i18n="signOut">Sign out</span>
           </a>
         </div>
 
@@ -312,7 +371,7 @@
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.27 2.57 1.25 6.58l4.03 3.13c.95-2.83 3.6-4.96 6.72-4.96z" />
             </svg>
           </div>
-          <span>Manage your Google Account</span>
+          <span data-i18n="manageAccount">Manage your Google Account</span>
         </a>
 
         <!-- Get a Google AI plan Button (Font Awesome Sparkles) -->
@@ -320,28 +379,31 @@
           <div class="pill-btn-icon">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
           </div>
-          <span>Get a Google AI plan</span>
+          <span data-i18n="getAiPlan">Get a Google AI plan</span>
         </a>
 
         <!-- Footer Links -->
         <div class="account-footer-links">
-          <a href="https://policies.google.com/privacy" target="_self" class="legal-link">Privacy Policy</a>
+          <a href="https://policies.google.com/privacy" target="_self" class="legal-link" data-i18n="privacyPolicy">Privacy Policy</a>
           <span class="legal-dot">•</span>
-          <a href="https://policies.google.com/terms" target="_self" class="legal-link">Terms of Service</a>
+          <a href="https://policies.google.com/terms" target="_self" class="legal-link" data-i18n="termsOfService">Terms of Service</a>
         </div>
       </div>
     </div>
   </nav>
 
-  <!-- Center Clock & Gregorian Date & Weather & Search & Shortcuts -->
+  <!-- Center Clock & Gregorian/Hijri Date & Weather & Search & Shortcuts & Quran -->
   <main class="center-content">
     <div class="clock-wrapper">
-      <div class="clock-time" id="clock-time">
+      <div class="clock-time" id="clock-time" dir="ltr">
         <span id="clock-digits">12:00</span>
         <span id="clock-seconds" class="clock-seconds" style="display: none;">:00</span>
         <span id="clock-period" class="clock-period">PM</span>
       </div>
-      <div class="clock-date" id="clock-date">Friday, 2/10/2026</div>
+      <div class="clock-date-group" id="clock-date-group">
+        <div class="clock-date" id="clock-date">Friday, 2/10/2026</div>
+        <div class="clock-date-hijri hidden" id="clock-date-hijri"></div>
+      </div>
       <div class="weather-wrapper" id="weather-wrapper">
         <span class="weather-icon" id="weather-icon"><svg class="weather-sun-svg" viewBox="0 0 24 24" width="19"
             height="19" fill="none" stroke="#FFC107" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -355,31 +417,68 @@
             <line x1="4.5" y1="19.5" x2="6.3" y2="17.7"></line>
             <line x1="17.7" y1="6.3" x2="19.5" y2="4.5"></line>
           </svg></span>
-        <span class="weather-temp" id="weather-temp">--°C</span>
+        <span class="weather-temp" id="weather-temp" dir="ltr">--°C</span>
         <span class="weather-separator">•</span>
         <span class="weather-city" id="weather-city">Loading...</span>
       </div>
     </div>
 
-    <!-- Search Section (Rectangular) -->
+    <!-- Search Section (Rectangular + Quick Engine Switcher - v3.1.0) -->
     <form class="search-form" id="search-form" action="https://www.google.com/search" method="GET" autocomplete="off">
       <div class="search-bar" id="search-bar">
-        <button type="submit" class="search-submit-btn" aria-label="Search">
-          <svg class="search-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-            <path
-              d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-          </svg>
-        </button>
+        <div class="engine-switcher-wrap" id="engine-switcher-wrap">
+          <button type="button" class="engine-switcher-btn" id="btn-engine-switcher"
+            data-i18n-title="engineSwitchTitle" data-i18n-aria="engineSwitchTitle"
+            title="Switch search engine" aria-label="Switch search engine">
+            <span class="engine-active-icon" id="engine-active-icon"><i class="fa-brands fa-google"></i></span>
+            <i class="fa-solid fa-chevron-down engine-caret"></i>
+          </button>
+
+          <div class="engine-menu" id="engine-menu" role="menu">
+            <button type="button" class="engine-option active" data-engine="google" role="menuitem">
+              <i class="fa-brands fa-google"></i>
+              <span>Google</span>
+            </button>
+            <button type="button" class="engine-option" data-engine="youtube" role="menuitem">
+              <i class="fa-brands fa-youtube"></i>
+              <span>YouTube</span>
+            </button>
+            <button type="button" class="engine-option" data-engine="chatgpt" role="menuitem">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>ChatGPT</span>
+            </button>
+            <button type="button" class="engine-option" data-engine="perplexity" role="menuitem">
+              <i class="fa-solid fa-compass"></i>
+              <span>Perplexity</span>
+            </button>
+            <button type="button" class="engine-option" data-engine="bing" role="menuitem">
+              <i class="fa-brands fa-microsoft"></i>
+              <span>Bing</span>
+            </button>
+            <button type="button" class="engine-option" data-engine="duckduckgo" role="menuitem">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>DuckDuckGo</span>
+            </button>
+          </div>
+        </div>
 
         <input type="text" name="q" id="search-input" class="search-input" autocomplete="off" spellcheck="false" />
 
         <div class="search-divider" aria-hidden="true"></div>
 
         <div class="search-tools">
+          <button type="submit" class="tool-btn search-submit-btn" data-i18n-title="searchBtn"
+            data-i18n-aria="searchBtn" title="Search" aria-label="Search">
+            <svg class="search-icon-svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+              <path
+                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+          </button>
+
           <!-- Google Lens (Camera) -->
-          <button type="button" class="tool-btn" id="btn-lens-search" title="Search by image"
-            aria-label="Search by image">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+          <button type="button" class="tool-btn" id="btn-lens-search" data-i18n-title="searchByImage"
+            data-i18n-aria="searchByImage" title="Search by image" aria-label="Search by image">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
               <path
                 d="M7 4h1.18l.82-1.33A2.003 2.003 0 0 1 10.7 1.5h2.6c.66 0 1.28.34 1.7.87L15.82 4H17c2.21 0 4 1.79 4 4v2h-2.2V8c0-1-.8-1.8-1.8-1.8h-1.8l-1-1.6c-.2-.3-.5-.5-.9-.5h-2.6c-.4 0-.7.2-.9.5L7.8 6.2H6c-1 0-1.8.8-1.8 1.8v9c0 1 .8 1.8 1.8 1.8h3.2v2.2H6c-2.21 0-4-1.79-4-4V8c0-2.21 1.79-4 4-4z" />
               <circle cx="12" cy="12" r="3.2" />
@@ -398,28 +497,34 @@
       <div class="shortcuts-grid" id="shortcuts-grid"></div>
     </div>
 
-    <!-- Quranic Verse Section (Below Shortcuts - v3.0.0) -->
+    <!-- Quranic Verse Section (Always Arabic - v3.1.0) -->
     <div class="quran-verse-section" id="quran-verse-section" dir="rtl" lang="ar">
-      <p class="quran-verse-text" id="quran-verse-text" title="Click for another verse"></p>
-      <span class="quran-verse-surah" id="quran-verse-surah"></span>
+      <p class="quran-verse-text" id="quran-verse-text" data-i18n-title="quranClickHint" title="Click for another verse"></p>
+      <div class="quran-verse-meta">
+        <span class="quran-verse-surah" id="quran-verse-surah"></span>
+        <button type="button" class="btn-copy-quran" id="btn-copy-quran" data-i18n-title="quranCopyLabel"
+          data-i18n-aria="quranCopyLabel" title="Copy verse" aria-label="Copy verse">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+      </div>
     </div>
   </main>
 
   <!-- Add / Edit Shortcut Modal -->
   <div class="shortcut-modal-overlay" id="shortcut-modal-overlay">
     <div class="shortcut-modal" id="shortcut-modal">
-      <h3 class="modal-title" id="modal-title">Add shortcut</h3>
+      <h3 class="modal-title" id="modal-title" data-i18n="addShortcut">Add shortcut</h3>
       <div class="modal-form-group">
-        <label for="shortcut-name-input">Name</label>
+        <label for="shortcut-name-input" data-i18n="shortcutName">Name</label>
         <input type="text" id="shortcut-name-input" placeholder="" autocomplete="off" />
       </div>
       <div class="modal-form-group">
-        <label for="shortcut-url-input">URL</label>
+        <label for="shortcut-url-input" data-i18n="shortcutUrl">URL</label>
         <input type="url" id="shortcut-url-input" placeholder="" autocomplete="off" />
       </div>
       <div class="modal-actions">
-        <button type="button" class="modal-btn modal-cancel-btn" id="btn-cancel-shortcut">Cancel</button>
-        <button type="button" class="modal-btn modal-save-btn" id="btn-save-shortcut">Done</button>
+        <button type="button" class="modal-btn modal-cancel-btn" id="btn-cancel-shortcut" data-i18n="cancel">Cancel</button>
+        <button type="button" class="modal-btn modal-save-btn" id="btn-save-shortcut" data-i18n="done">Done</button>
       </div>
     </div>
   </div>
@@ -430,12 +535,13 @@
   </div>
 
   <!-- Settings Trigger Button (Above Branding) -->
-  <button type="button" class="settings-trigger-btn" id="btn-settings" title="Settings" aria-label="Settings">
+  <button type="button" class="settings-trigger-btn" id="btn-settings" data-i18n-title="settings"
+    data-i18n-aria="settings" title="Settings" aria-label="Settings">
     <i class="fa-solid fa-gear"></i>
   </button>
 
   <!-- Bottom-Right Branding: Mahmoud Logo + Divider + Vutamo Logo + Divider + Appearance -->
-  <div class="bottom-branding" id="bottom-branding">
+  <div class="bottom-branding" id="bottom-branding" dir="ltr">
     <a href="https://mahmoudsoft.com" target="_blank" rel="noopener noreferrer" title="Visit Mahmoud Soft"
       class="branding-link">
       <img src="images/logo_mahmoud.png" alt="Mahmoud" class="branding-logo">
@@ -449,100 +555,87 @@
   <!-- Settings Drawer Overlay -->
   <div class="settings-drawer-overlay" id="settings-drawer-overlay"></div>
 
-  <!-- Settings Side Panel (Slides from Right) -->
+  <!-- Settings Side Panel -->
   <aside class="settings-drawer" id="settings-drawer" aria-label="Settings panel">
     <div class="settings-drawer-header">
       <div class="settings-drawer-title">
         <i class="fa-solid fa-sliders"></i>
-        <span>Settings</span>
+        <span data-i18n="settings">Settings</span>
       </div>
-      <button type="button" class="settings-drawer-close" id="btn-close-settings" title="Close"
-        aria-label="Close settings">
+      <button type="button" class="settings-drawer-close" id="btn-close-settings" data-i18n-title="close"
+        data-i18n-aria="close" title="Close" aria-label="Close">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
     <div class="settings-drawer-body">
 
-      <!-- Setting 0: Background Customization & Reset (v2.1.0) -->
+      <!-- Setting: Language (7 Languages - v3.1.0) -->
+      <div class="setting-item">
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-solid fa-globe"></i>
+            <span data-i18n="language">Language</span>
+          </div>
+          <p class="setting-desc" data-i18n="languageDesc">Choose interface language (Quran stays Arabic)</p>
+        </div>
+        <div class="lang-grid" id="language-control">
+          <button type="button" class="lang-btn active" data-lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="ar">العربية</button>
+          <button type="button" class="lang-btn" data-lang="es">Español</button>
+          <button type="button" class="lang-btn" data-lang="fr">Français</button>
+          <button type="button" class="lang-btn" data-lang="de">Deutsch</button>
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+        </div>
+      </div>
+
+      <!-- Setting: Background, Blur & Dimmer (v3.1.0) -->
       <div class="setting-item">
         <div class="setting-row">
           <div class="setting-info">
             <div class="setting-label">
               <i class="fa-solid fa-panorama"></i>
-              <span>Background</span>
+              <span data-i18n="background">Background</span>
             </div>
-            <p class="setting-desc">Upload an image or video, or restore default</p>
+            <p class="setting-desc" data-i18n="backgroundDesc">Upload an image or video, or restore default</p>
           </div>
-          <button type="button" class="btn-reset-bg" id="btn-reset-bg" title="Reset to default background">
+          <button type="button" class="btn-reset-bg" id="btn-reset-bg" data-i18n-title="reset" title="Reset">
             <i class="fa-solid fa-arrow-rotate-left"></i>
-            <span>Reset</span>
+            <span data-i18n="reset">Reset</span>
           </button>
         </div>
 
-        <!-- Current Background Status Pill -->
         <div class="bg-current-status" id="bg-current-status">
           <span class="status-dot"></span>
-          <span class="status-text" id="bg-status-text">Default Live Motion</span>
-          <span class="bg-type-badge" id="bg-type-badge">Default</span>
+          <span class="status-text" id="bg-status-text" data-i18n="defaultLiveMotion">Default Live Motion</span>
+          <span class="bg-type-badge" id="bg-type-badge" data-i18n="badgeDefault">Default</span>
         </div>
 
-        <!-- Separate Image & Video Upload Buttons (v2.1.0) -->
         <div class="bg-action-buttons">
-          <button type="button" class="btn-bg-action" id="btn-upload-image" title="Upload an image background from device">
+          <button type="button" class="btn-bg-action" id="btn-upload-image">
             <i class="fa-regular fa-image"></i>
-            <span>Add Image</span>
+            <span data-i18n="addImage">Add Image</span>
           </button>
           <input type="file" id="input-bg-image" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.avif,.bmp" hidden>
 
-          <button type="button" class="btn-bg-action" id="btn-upload-video" title="Upload a video background from device (MP4, WebM, MOV, M4V)">
+          <button type="button" class="btn-bg-action" id="btn-upload-video">
             <i class="fa-solid fa-video"></i>
-            <span>Add Video</span>
+            <span data-i18n="addVideo">Add Video</span>
           </button>
           <input type="file" id="input-bg-video" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv,.ogg,.mkv" hidden>
-        </div>
-      </div>
-
-      <!-- Setting 1: Clock Format (12h vs 24h) & Show Seconds -->
-      <div class="setting-item">
-        <div class="setting-info">
-          <div class="setting-label">
-            <i class="fa-regular fa-clock"></i>
-            <span>Clock Format</span>
-          </div>
-          <p class="setting-desc">Choose 12-hour or 24-hour time system</p>
-        </div>
-        <div class="setting-segmented-control" id="clock-format-control">
-          <button type="button" class="segment-btn active" data-format="12h">12 Hours</button>
-          <button type="button" class="segment-btn" data-format="24h">24 Hours</button>
         </div>
 
         <div class="setting-sub-divider"></div>
 
-        <div class="setting-row">
-          <div class="setting-info">
-            <div class="setting-label">
-              <i class="fa-solid fa-stopwatch"></i>
-              <span>Show Seconds</span>
-            </div>
-            <p class="setting-desc">Display seconds in center clock</p>
-          </div>
-          <label class="vutamo-switch">
-            <input type="checkbox" id="toggle-clock-seconds">
-            <span class="vutamo-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Setting 2: Background Blur -->
-      <div class="setting-item">
+        <!-- Background Blur -->
         <div class="setting-row">
           <div class="setting-info">
             <div class="setting-label">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Background Blur</span>
+              <span data-i18n="bgBlur">Background Blur</span>
             </div>
-            <p class="setting-desc">Apply soft frosted blur to background</p>
+            <p class="setting-desc" data-i18n="bgBlurDesc">Apply soft frosted blur to background</p>
           </div>
           <label class="vutamo-switch">
             <input type="checkbox" id="toggle-bg-blur">
@@ -552,26 +645,143 @@
 
         <div class="setting-sub-control hidden" id="blur-slider-group">
           <div class="slider-header">
-            <span>Blur Intensity</span>
+            <span data-i18n="blurIntensity">Blur Intensity</span>
             <span class="slider-val-badge" id="blur-val-badge">8px</span>
           </div>
           <input type="range" id="input-blur-amount" min="2" max="24" step="1" value="8" class="vutamo-range">
         </div>
+
+        <div class="setting-sub-divider"></div>
+
+        <!-- Background Dimmer (v3.1.0) -->
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+            <span data-i18n="bgDim">Background Dimmer</span>
+          </div>
+          <p class="setting-desc" data-i18n="bgDimDesc">Darken bright backgrounds for clearer text</p>
+        </div>
+        <div class="setting-sub-control setting-sub-control-flat">
+          <div class="slider-header">
+            <span data-i18n="dimIntensity">Dimming Level</span>
+            <span class="slider-val-badge" id="dim-val-badge">0%</span>
+          </div>
+          <input type="range" id="input-dim-amount" min="0" max="70" step="5" value="0" class="vutamo-range">
+        </div>
       </div>
 
-      <!-- Setting 3: Interface Visibility (Show / Hide Elements - v3.0.0) -->
+      <!-- Setting: Clock & Date (12h/24h, Seconds, Gregorian/Hijri/Both) -->
+      <div class="setting-item">
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-regular fa-clock"></i>
+            <span data-i18n="clockAndDate">Clock &amp; Date</span>
+          </div>
+          <p class="setting-desc" data-i18n="clockFormatDesc">Choose 12-hour or 24-hour time system</p>
+        </div>
+        <div class="setting-segmented-control" id="clock-format-control">
+          <button type="button" class="segment-btn active" data-format="12h" data-i18n="hours12">12 Hours</button>
+          <button type="button" class="segment-btn" data-format="24h" data-i18n="hours24">24 Hours</button>
+        </div>
+
+        <div class="setting-sub-divider"></div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">
+              <i class="fa-solid fa-stopwatch"></i>
+              <span data-i18n="showSeconds">Show Seconds</span>
+            </div>
+            <p class="setting-desc" data-i18n="showSecondsDesc">Display seconds in center clock</p>
+          </div>
+          <label class="vutamo-switch">
+            <input type="checkbox" id="toggle-clock-seconds">
+            <span class="vutamo-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-sub-divider"></div>
+
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-regular fa-calendar"></i>
+            <span data-i18n="calendarType">Date Calendar</span>
+          </div>
+          <p class="setting-desc" data-i18n="calendarTypeDesc">Display Gregorian, Hijri, or both calendars</p>
+        </div>
+        <div class="setting-segmented-control" id="date-calendar-control">
+          <button type="button" class="segment-btn active" data-calendar="gregorian" data-i18n="calGregorian">Gregorian</button>
+          <button type="button" class="segment-btn" data-calendar="hijri" data-i18n="calHijri">Hijri</button>
+          <button type="button" class="segment-btn" data-calendar="both" data-i18n="calBoth">Both</button>
+        </div>
+      </div>
+
+      <!-- Setting: Quranic Verse Customization (v3.1.0) -->
+      <div class="setting-item">
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-solid fa-book-quran"></i>
+            <span data-i18n="quranSettings">Quranic Verse</span>
+          </div>
+          <p class="setting-desc" data-i18n="quranSettingsDesc">Customize verse rotation and font size</p>
+        </div>
+
+        <div class="setting-sub-label" data-i18n="quranMode">Display Mode</div>
+        <div class="setting-segmented-control" id="quran-mode-control">
+          <button type="button" class="segment-btn active" data-qmode="tab" data-i18n="quranModeTab">Every Tab</button>
+          <button type="button" class="segment-btn" data-qmode="daily" data-i18n="quranModeDaily">Daily</button>
+        </div>
+
+        <div class="setting-sub-label" data-i18n="quranSize">Font Size</div>
+        <div class="setting-segmented-control" id="quran-size-control">
+          <button type="button" class="segment-btn" data-qsize="sm" data-i18n="sizeSmall">Small</button>
+          <button type="button" class="segment-btn active" data-qsize="md" data-i18n="sizeMedium">Medium</button>
+          <button type="button" class="segment-btn" data-qsize="lg" data-i18n="sizeLarge">Large</button>
+        </div>
+      </div>
+
+      <!-- Setting: Weather Options (Unit & Manual City - v3.1.0) -->
+      <div class="setting-item">
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-solid fa-cloud-sun"></i>
+            <span data-i18n="weatherSettings">Weather</span>
+          </div>
+          <p class="setting-desc" data-i18n="weatherSettingsDesc">Temperature unit and city location</p>
+        </div>
+
+        <div class="setting-sub-label" data-i18n="tempUnit">Unit</div>
+        <div class="setting-segmented-control" id="weather-unit-control">
+          <button type="button" class="segment-btn active" data-unit="C">°C</button>
+          <button type="button" class="segment-btn" data-unit="F">°F</button>
+        </div>
+
+        <div class="setting-sub-label" data-i18n="locationMode">Location</div>
+        <div class="setting-segmented-control" id="weather-location-control">
+          <button type="button" class="segment-btn active" data-loc="auto" data-i18n="locAuto">Auto</button>
+          <button type="button" class="segment-btn" data-loc="manual" data-i18n="locManual">Manual</button>
+        </div>
+
+        <div class="weather-city-row hidden" id="weather-city-group">
+          <input type="text" id="input-weather-city" class="weather-city-input" autocomplete="off" spellcheck="false"
+            data-i18n-placeholder="cityPlaceholder" placeholder="Enter city name (e.g. Riyadh, London)">
+          <button type="button" class="btn-apply-city" id="btn-apply-city" data-i18n="apply">Apply</button>
+        </div>
+      </div>
+
+      <!-- Setting: Interface Visibility (9 Elements - v3.1.0) -->
       <div class="setting-item">
         <div class="setting-row">
           <div class="setting-info">
             <div class="setting-label">
               <i class="fa-regular fa-eye"></i>
-              <span>Interface Visibility</span>
+              <span data-i18n="interfaceVisibility">Interface Visibility</span>
             </div>
-            <p class="setting-desc">Show or hide any element on the page</p>
+            <p class="setting-desc" data-i18n="interfaceVisibilityDesc">Show or hide any element on the page</p>
           </div>
-          <button type="button" class="btn-reset-bg" id="btn-show-all-elements" title="Show all elements">
+          <button type="button" class="btn-reset-bg" id="btn-show-all-elements" data-i18n-title="showAll" title="Show all elements">
             <i class="fa-solid fa-eye"></i>
-            <span>Show All</span>
+            <span data-i18n="showAll">Show All</span>
           </button>
         </div>
 
@@ -580,11 +790,11 @@
             <div class="setting-info">
               <div class="setting-label">
                 <i class="fa-solid fa-bars"></i>
-                <span>Top Bar</span>
+                <span data-i18n="visTopBar">Top Bar</span>
               </div>
-              <p class="setting-desc">Gmail, Images, Google Apps &amp; Account</p>
+              <p class="setting-desc" data-i18n="visTopBarDesc">Gmail, Images, Google Apps &amp; Account</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Top Bar">
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-top-bar" checked>
               <span class="vutamo-slider"></span>
             </label>
@@ -595,12 +805,28 @@
           <div class="setting-row visibility-row">
             <div class="setting-info">
               <div class="setting-label">
-                <i class="fa-regular fa-clock"></i>
-                <span>Clock</span>
+                <i class="fa-solid fa-stopwatch"></i>
+                <span data-i18n="visPomodoro">Focus Timer</span>
               </div>
-              <p class="setting-desc">Center digital clock display</p>
+              <p class="setting-desc" data-i18n="visPomodoroDesc">Compact Pomodoro timer pill in top corner</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Clock">
+            <label class="vutamo-switch">
+              <input type="checkbox" id="toggle-pomodoro" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-regular fa-clock"></i>
+                <span data-i18n="visClock">Clock</span>
+              </div>
+              <p class="setting-desc" data-i18n="visClockDesc">Center digital clock display</p>
+            </div>
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-clock" checked>
               <span class="vutamo-slider"></span>
             </label>
@@ -612,11 +838,11 @@
             <div class="setting-info">
               <div class="setting-label">
                 <i class="fa-regular fa-calendar"></i>
-                <span>Date</span>
+                <span data-i18n="visDate">Date</span>
               </div>
-              <p class="setting-desc">Weekday and date under clock</p>
+              <p class="setting-desc" data-i18n="visDateDesc">Weekday and date under clock</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Date">
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-date" checked>
               <span class="vutamo-slider"></span>
             </label>
@@ -628,11 +854,11 @@
             <div class="setting-info">
               <div class="setting-label">
                 <i class="fa-solid fa-cloud-sun"></i>
-                <span>Weather</span>
+                <span data-i18n="visWeather">Weather</span>
               </div>
-              <p class="setting-desc">Live temperature and city</p>
+              <p class="setting-desc" data-i18n="visWeatherDesc">Live temperature and city</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Weather">
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-weather" checked>
               <span class="vutamo-slider"></span>
             </label>
@@ -644,11 +870,11 @@
             <div class="setting-info">
               <div class="setting-label">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <span>Search Bar</span>
+                <span data-i18n="visSearch">Search Bar</span>
               </div>
-              <p class="setting-desc">Google search bar and Lens</p>
+              <p class="setting-desc" data-i18n="visSearchDesc">Search bar, engine switcher &amp; Lens</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Search Bar">
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-search-bar" checked>
               <span class="vutamo-slider"></span>
             </label>
@@ -660,11 +886,11 @@
             <div class="setting-info">
               <div class="setting-label">
                 <i class="fa-solid fa-table-cells-large"></i>
-                <span>Shortcuts</span>
+                <span data-i18n="visShortcuts">Shortcuts</span>
               </div>
-              <p class="setting-desc">Saved websites below search</p>
+              <p class="setting-desc" data-i18n="visShortcutsDesc">Saved websites below search</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Shortcuts">
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-shortcuts-section" checked>
               <span class="vutamo-slider"></span>
             </label>
@@ -676,11 +902,11 @@
             <div class="setting-info">
               <div class="setting-label">
                 <i class="fa-solid fa-book-quran"></i>
-                <span>Quranic Verse</span>
+                <span data-i18n="visQuran">Quranic Verse</span>
               </div>
-              <p class="setting-desc">Rotating Quranic verse below shortcuts</p>
+              <p class="setting-desc" data-i18n="visQuranDesc">Quranic verse below shortcuts</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Quranic Verse">
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-quran-verse" checked>
               <span class="vutamo-slider"></span>
             </label>
@@ -692,20 +918,45 @@
             <div class="setting-info">
               <div class="setting-label">
                 <i class="fa-regular fa-comment-dots"></i>
-                <span>Greeting</span>
+                <span data-i18n="visGreeting">Greeting</span>
               </div>
-              <p class="setting-desc">Good Morning, Afternoon, Evening &amp; Night</p>
+              <p class="setting-desc" data-i18n="visGreetingDesc">Bottom time-of-day greeting</p>
             </div>
-            <label class="vutamo-switch" aria-label="Toggle Greeting">
+            <label class="vutamo-switch">
               <input type="checkbox" id="toggle-greeting" checked>
               <span class="vutamo-slider"></span>
             </label>
           </div>
         </div>
       </div>
+
+      <!-- Setting: Backup & Restore (Export / Import JSON - v3.1.0) -->
+      <div class="setting-item">
+        <div class="setting-info">
+          <div class="setting-label">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span data-i18n="backupTitle">Backup &amp; Restore</span>
+          </div>
+          <p class="setting-desc" data-i18n="backupDesc">Export or import your settings and shortcuts as JSON</p>
+        </div>
+
+        <div class="bg-action-buttons">
+          <button type="button" class="btn-bg-action" id="btn-export-settings">
+            <i class="fa-solid fa-download"></i>
+            <span data-i18n="exportBtn">Export JSON</span>
+          </button>
+
+          <button type="button" class="btn-bg-action" id="btn-import-settings">
+            <i class="fa-solid fa-upload"></i>
+            <span data-i18n="importBtn">Import JSON</span>
+          </button>
+          <input type="file" id="input-import-settings" accept=".json,application/json" hidden>
+        </div>
+      </div>
     </div>
   </aside>
 
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 
   <!-- Floating Toast Notification (v2.0.0) -->

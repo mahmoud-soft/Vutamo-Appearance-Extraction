@@ -71,6 +71,16 @@ a,
   opacity: 1;
 }
 
+/* Background Dimmer Overlay (v3.1.0) */
+.bg-dim-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, var(--bg-dim, 0));
+  pointer-events: none;
+  transition: background-color 0.25s ease;
+}
+
 /* Google Navigation Bar */
 .google-bar {
   position: fixed;
@@ -2335,10 +2345,11 @@ a,
   color: #ef4444;
 }
 
-/* Pre-Paint & Live Interface Visibility Controls (v3.0.0) */
+/* Pre-Paint & Live Interface Visibility Controls (v3.1.0) */
 html.hide-topbar .google-bar,
+html.hide-pomodoro #pomodoro-wrapper,
 html.hide-clock #clock-time,
-html.hide-date #clock-date,
+html.hide-date #clock-date-group,
 html.hide-weather #weather-wrapper,
 html.hide-clock.hide-date.hide-weather .clock-wrapper,
 html.hide-search #search-form,
@@ -2348,7 +2359,7 @@ html.hide-greeting #bottom-left-greeting {
   display: none !important;
 }
 
-html.hide-clock #clock-date,
+html.hide-clock #clock-date-group,
 html.hide-clock.hide-date #weather-wrapper,
 html.hide-clock.hide-date.hide-weather #search-form,
 html.hide-clock.hide-date.hide-weather.hide-search #shortcuts-section,
@@ -2356,11 +2367,386 @@ html.hide-clock.hide-date.hide-weather.hide-search.hide-shortcuts #quran-verse-s
   margin-top: 0;
 }
 
-/* Quranic Verse Display (Below Shortcuts - v3.0.0) */
+/* Date Group & Hijri Date (v3.1.0) */
+.clock-date-group {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.clock-date-group .clock-date {
+  margin-top: 0;
+}
+
+.clock-date.hidden,
+.clock-date-hijri.hidden {
+  display: none;
+}
+
+.clock-date-hijri {
+  font-family: 'Noto Kufi Arabic', 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.84);
+  letter-spacing: 0.2px;
+  text-align: center;
+  user-select: none;
+}
+
+/* Compact Pomodoro Focus Timer (Top-Left - v3.1.0) */
+.pomodoro-wrapper {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  z-index: 50;
+  user-select: none;
+}
+
+.pomodoro-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  font-family: 'Poppins', -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.pomodoro-pill:hover,
+.pomodoro-pill.active {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.pomodoro-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pomodoro-pill.running .pomodoro-dot {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  animation: pomodoroPulse 1.4s infinite ease-in-out;
+}
+
+@keyframes pomodoroPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+.pomodoro-pill-icon {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.pomodoro-pill-time {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4px;
+}
+
+.pomodoro-card {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  width: 280px;
+  background: rgba(22, 24, 30, 0.92);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 100;
+  color: #ffffff;
+}
+
+.pomodoro-card.open {
+  display: flex;
+  animation: fadeInMenu 0.15s ease-out;
+}
+
+.pomodoro-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pomodoro-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pomodoro-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pomodoro-close-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.pomodoro-modes {
+  display: flex;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.pomodoro-mode-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 6px 6px;
+  border-radius: 7px;
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pomodoro-mode-btn:hover {
+  color: #ffffff;
+}
+
+.pomodoro-mode-btn.active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pomodoro-display {
+  text-align: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 0;
+}
+
+.pomodoro-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pomodoro-btn-primary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  border-radius: 11px;
+  border: none;
+  background: #ffffff;
+  color: #111318;
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pomodoro-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.pomodoro-btn-secondary {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pomodoro-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Search Engine Switcher (v3.1.0) */
+.engine-switcher-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-inline-end: 10px;
+  flex-shrink: 0;
+}
+
+.engine-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.engine-switcher-btn:hover,
+.engine-switcher-btn.active {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.engine-active-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  width: 16px;
+}
+
+.engine-caret {
+  font-size: 9px;
+  opacity: 0.72;
+  transition: transform 0.2s ease;
+}
+
+.engine-switcher-btn.active .engine-caret {
+  transform: rotate(180deg);
+}
+
+.engine-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-start: 0;
+  min-width: 170px;
+  background: rgba(22, 24, 30, 0.96);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.6);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 120;
+}
+
+.engine-menu.open {
+  display: flex;
+  animation: fadeInMenu 0.14s ease-out;
+}
+
+.engine-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  text-align: start;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.engine-option i {
+  width: 16px;
+  text-align: center;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.engine-option:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.engine-option.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.search-bar .search-submit-btn {
+  margin-right: 0;
+}
+
+/* Shortcut Drag-and-Drop Visual States (v3.1.0) */
+.shortcut-card.dragging {
+  opacity: 0.35;
+  transform: scale(0.95);
+}
+
+.shortcut-card.drag-over {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(1.04);
+}
+
+.shortcut-touch-ghost {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.08);
+  opacity: 0.92;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+/* Quranic Verse Display (Below Shortcuts - Always Arabic - v3.1.0) */
 .quran-verse-section {
   margin-top: 24px;
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
   padding: 0 16px;
   display: flex;
   flex-direction: column;
@@ -2389,19 +2775,217 @@ html.hide-clock.hide-date.hide-weather.hide-search.hide-shortcuts #quran-verse-s
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+html.quran-size-sm .quran-verse-text {
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+}
+
+html.quran-size-lg .quran-verse-text {
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+}
+
 .quran-verse-text:hover {
   opacity: 1;
   transform: translateY(-1px);
+}
+
+.quran-verse-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .quran-verse-surah {
   font-family: 'Noto Kufi Arabic', 'Amiri Quran', sans-serif;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(255, 255, 255, 0.72);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-  margin-top: 2px;
   letter-spacing: 0.1px;
+}
+
+.btn-copy-quran {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.btn-copy-quran:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.btn-copy-quran.copied {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(16, 185, 129, 0.6);
+  color: #a7f3d0;
+}
+
+/* Settings Drawer New Controls (Language Grid, Dimmer, Weather City - v3.1.0) */
+.setting-sub-control-flat {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.setting-sub-label {
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+  margin-bottom: -6px;
+}
+
+.lang-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.lang-btn {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 7px 6px;
+  border-radius: 9px;
+  font-family: 'Poppins', 'Noto Kufi Arabic', -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.lang-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.lang-btn.active {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.weather-city-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.weather-city-row.hidden {
+  display: none;
+}
+
+.weather-city-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.weather-city-input:focus {
+  border-color: rgba(255, 255, 255, 0.48);
+  background: rgba(0, 0, 0, 0.46);
+}
+
+.weather-city-input::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.btn-apply-city {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: 'Poppins', 'Noto Kufi Arabic', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-apply-city:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* Multilingual Typography & RTL Support (v3.1.0) */
+html[lang="ar"] body,
+html[lang="ar"] .setting-label,
+html[lang="ar"] .setting-desc,
+html[lang="ar"] .segment-btn,
+html[lang="ar"] .btn-bg-action,
+html[lang="ar"] .btn-reset-bg,
+html[lang="ar"] .settings-drawer-title,
+html[lang="ar"] .google-link,
+html[lang="ar"] .account-action-row,
+html[lang="ar"] .account-pill-btn,
+html[lang="ar"] .modal-title,
+html[lang="ar"] .modal-btn,
+html[lang="ar"] .vutamo-toast {
+  font-family: 'Noto Kufi Arabic', 'Poppins', -apple-system, sans-serif;
+}
+
+html[lang="ar"] .greeting-text {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+html[lang="zh"] .greeting-text,
+html[lang="ja"] .greeting-text {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+html[dir="rtl"] .shortcut-modal {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .shortcut-dropdown-btn {
+  text-align: right;
+}
+
+html[dir="rtl"] .search-bar {
+  padding: 0 10px 0 10px;
+}
+
+html[dir="rtl"] .vutamo-slider:before {
+  left: auto;
+  right: 2px;
+}
+
+html[dir="rtl"] .vutamo-switch input:checked + .vutamo-slider:before {
+  transform: translateX(-20px);
 }
 
 .setting-sub-divider {
@@ -2561,6 +3145,58 @@ html.hide-clock.hide-date.hide-weather.hide-search.hide-shortcuts #quran-verse-s
     top: calc(10px + env(safe-area-inset-top, 0px));
     right: max(12px, env(safe-area-inset-right, 0px));
     gap: 8px;
+  }
+
+  .pomodoro-wrapper {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .pomodoro-pill {
+    height: 36px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .pomodoro-card {
+    position: fixed;
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    width: auto;
+    max-width: 340px;
+    margin-inline: auto;
+  }
+
+  .weather-city-input {
+    font-size: 16px;
+    height: 42px;
+  }
+
+  .btn-apply-city {
+    height: 42px;
+  }
+
+  .lang-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .lang-btn {
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  .btn-copy-quran {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  html[lang="ar"] .greeting-text,
+  html[lang="zh"] .greeting-text,
+  html[lang="ja"] .greeting-text {
+    font-size: 19px;
   }
 
   .google-link {
