@@ -2319,6 +2319,53 @@ a,
   color: #ef4444;
 }
 
+/* Pre-Paint & Live Interface Visibility Controls (v3.0.0) */
+html.hide-topbar .google-bar,
+html.hide-clock #clock-time,
+html.hide-date #clock-date,
+html.hide-weather #weather-wrapper,
+html.hide-clock.hide-date.hide-weather .clock-wrapper,
+html.hide-search #search-form,
+html.hide-shortcuts #shortcuts-section,
+html.hide-greeting #bottom-left-greeting {
+  display: none !important;
+}
+
+html.hide-clock #clock-date,
+html.hide-clock.hide-date #weather-wrapper,
+html.hide-clock.hide-date.hide-weather #search-form,
+html.hide-clock.hide-date.hide-weather.hide-search #shortcuts-section {
+  margin-top: 0;
+}
+
+.setting-sub-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 2px 0;
+}
+
+.visibility-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.visibility-row .setting-label {
+  font-size: 13.5px;
+}
+
+.visibility-row .setting-label i {
+  width: 16px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.visibility-row .setting-desc {
+  font-size: 11.5px;
+}
+
 /* Shortcut Dropdown Left Alignment Helper (Prevents Left-Edge Clipping) */
 .shortcut-dropdown.align-left {
   left: 4px;

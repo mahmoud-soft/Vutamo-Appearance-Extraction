@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupThemeFavicon();
 
   // -------------------------------------------------------------
-  // Vutamo Appearance Settings (Background, Clock format, Blur, Shortcuts) - v2.0.0
+  // Vutamo Appearance Settings (Background, Clock, Blur, Visibility) - v3.0.0
   // -------------------------------------------------------------
   const STORAGE_KEY_VUTAMO_SETTINGS = 'vutamo_appearance_settings';
   const DB_NAME = 'vutamo_db';
@@ -31,7 +31,13 @@ document.addEventListener('DOMContentLoaded', () => {
     showSeconds: false,      // true | false
     bgBlurEnabled: false,    // true | false
     bgBlurAmount: 8,         // 2 to 24 (px)
-    showShortcuts: true,     // true | false (entire section below search)
+    showTopBar: true,        // true | false (Gmail, Images, 9 dots, Account)
+    showClock: true,         // true | false (Center digital clock)
+    showDate: true,          // true | false (Day & date under clock)
+    showWeather: true,       // true | false (Live weather widget)
+    showSearch: true,        // true | false (Search bar & Lens)
+    showShortcuts: true,     // true | false (Shortcuts below search)
+    showGreeting: true,      // true | false (Bottom-left greeting)
     bgType: 'default',       // 'default' | 'image' | 'custom_video'
     bgName: 'Default Live Motion'
   };
@@ -284,16 +290,49 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.setProperty('--bg-blur', blur);
   }
 
-  function applyShortcutsVisibility() {
+  const VISIBILITY_ELEMENTS = [
+    { key: 'showTopBar', hideClass: 'hide-topbar', toggleId: 'toggle-top-bar' },
+    { key: 'showClock', hideClass: 'hide-clock', toggleId: 'toggle-clock' },
+    { key: 'showDate', hideClass: 'hide-date', toggleId: 'toggle-date' },
+    { key: 'showWeather', hideClass: 'hide-weather', toggleId: 'toggle-weather' },
+    { key: 'showSearch', hideClass: 'hide-search', toggleId: 'toggle-search-bar' },
+    { key: 'showShortcuts', hideClass: 'hide-shortcuts', toggleId: 'toggle-shortcuts-section' },
+    { key: 'showGreeting', hideClass: 'hide-greeting', toggleId: 'toggle-greeting' }
+  ];
+
+  function applyInterfaceVisibility(cleanupOpenUI = false) {
+    const root = document.documentElement;
+    VISIBILITY_ELEMENTS.forEach(({ key, hideClass }) => {
+      root.classList.toggle(hideClass, vutamoSettings[key] === false);
+    });
+
     const sec = document.getElementById('shortcuts-section');
     if (sec) {
       sec.classList.toggle('hidden', vutamoSettings.showShortcuts === false);
+    }
+
+    if (cleanupOpenUI && vutamoSettings.showTopBar === false) {
+      const mApps = document.getElementById('google-apps-menu');
+      const bApps = document.getElementById('btn-google-apps');
+      const cAcc = document.getElementById('google-account-card');
+      const bAcc = document.getElementById('btn-google-account');
+      if (mApps) mApps.classList.remove('open');
+      if (bApps) bApps.classList.remove('active');
+      if (cAcc) cAcc.classList.remove('open');
+      if (bAcc) bAcc.classList.remove('active');
+      if (isEditMode) {
+        setEditMode(false);
+      }
+    }
+
+    if (cleanupOpenUI && vutamoSettings.showSearch === false) {
+      clearSuggestions();
     }
   }
 
   applyBackground();
   applyBgBlur();
-  applyShortcutsVisibility();
+  applyInterfaceVisibility(false);
 
   // -------------------------------------------------------------
   // Clock (12-Hour or 24-Hour) & Gregorian Date
@@ -1551,7 +1590,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const blurSliderGroup = document.getElementById('blur-slider-group');
   const inputBlurAmount = document.getElementById('input-blur-amount');
   const blurValBadge = document.getElementById('blur-val-badge');
-  const toggleShortcutsSection = document.getElementById('toggle-shortcuts-section');
+  const btnShowAllElements = document.getElementById('btn-show-all-elements');
 
   // Background Settings Elements (v2.1.0)
   const btnResetBg = document.getElementById('btn-reset-bg');
@@ -1664,9 +1703,18 @@ document.addEventListener('DOMContentLoaded', () => {
       blurValBadge.textContent = `${vutamoSettings.bgBlurAmount || 8}px`;
     }
 
-    // 3. Shortcuts section toggle (All websites under search)
-    if (toggleShortcutsSection) {
-      toggleShortcutsSection.checked = vutamoSettings.showShortcuts !== false;
+    // 3. Interface visibility toggles (v3.0.0)
+    let anyHidden = false;
+    VISIBILITY_ELEMENTS.forEach(({ key, toggleId }) => {
+      const visible = vutamoSettings[key] !== false;
+      if (!visible) anyHidden = true;
+      const toggleEl = document.getElementById(toggleId);
+      if (toggleEl) {
+        toggleEl.checked = visible;
+      }
+    });
+    if (btnShowAllElements) {
+      btnShowAllElements.disabled = !anyHidden;
     }
   }
 
@@ -1986,12 +2034,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Shortcuts section toggle (Show / hide all websites under search)
-  if (toggleShortcutsSection) {
-    toggleShortcutsSection.addEventListener('change', () => {
-      vutamoSettings.showShortcuts = toggleShortcutsSection.checked;
+  // Interface visibility toggles (Top bar, Clock, Date, Weather, Search, Shortcuts, Greeting - v3.0.0)
+  VISIBILITY_ELEMENTS.forEach(({ key, toggleId }) => {
+    const toggleEl = document.getElementById(toggleId);
+    if (!toggleEl) return;
+    toggleEl.addEventListener('change', () => {
+      vutamoSettings[key] = toggleEl.checked;
       saveVutamoSettings();
-      applyShortcutsVisibility();
+      applyInterfaceVisibility(true);
+      syncSettingsUI();
+    });
+  });
+
+  if (btnShowAllElements) {
+    btnShowAllElements.addEventListener('click', (e) => {
+      e.stopPropagation();
+      VISIBILITY_ELEMENTS.forEach(({ key }) => {
+        vutamoSettings[key] = true;
+      });
+      saveVutamoSettings();
+      applyInterfaceVisibility(true);
+      syncSettingsUI();
+      showToast('All interface elements restored');
     });
   }
 

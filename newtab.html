@@ -553,20 +553,132 @@
         </div>
       </div>
 
-      <!-- Setting 3: Show / Hide Shortcuts Section (All websites under search) -->
+      <!-- Setting 3: Interface Visibility (Show / Hide Elements - v3.0.0) -->
       <div class="setting-item">
         <div class="setting-row">
           <div class="setting-info">
             <div class="setting-label">
-              <i class="fa-solid fa-table-cells-large"></i>
-              <span>Shortcuts Section</span>
+              <i class="fa-regular fa-eye"></i>
+              <span>Interface Visibility</span>
             </div>
-            <p class="setting-desc">Show or hide all websites and shortcuts below search</p>
+            <p class="setting-desc">Show or hide any element on the page</p>
           </div>
-          <label class="vutamo-switch">
-            <input type="checkbox" id="toggle-shortcuts-section" checked>
-            <span class="vutamo-slider"></span>
-          </label>
+          <button type="button" class="btn-reset-bg" id="btn-show-all-elements" title="Show all elements">
+            <i class="fa-solid fa-eye"></i>
+            <span>Show All</span>
+          </button>
+        </div>
+
+        <div class="visibility-toggle-list">
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-bars"></i>
+                <span>Top Bar</span>
+              </div>
+              <p class="setting-desc">Gmail, Images, Google Apps &amp; Account</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Top Bar">
+              <input type="checkbox" id="toggle-top-bar" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-regular fa-clock"></i>
+                <span>Clock</span>
+              </div>
+              <p class="setting-desc">Center digital clock display</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Clock">
+              <input type="checkbox" id="toggle-clock" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Date</span>
+              </div>
+              <p class="setting-desc">Weekday and date under clock</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Date">
+              <input type="checkbox" id="toggle-date" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-cloud-sun"></i>
+                <span>Weather</span>
+              </div>
+              <p class="setting-desc">Live temperature and city</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Weather">
+              <input type="checkbox" id="toggle-weather" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Search Bar</span>
+              </div>
+              <p class="setting-desc">Google search bar and Lens</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Search Bar">
+              <input type="checkbox" id="toggle-search-bar" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-table-cells-large"></i>
+                <span>Shortcuts</span>
+              </div>
+              <p class="setting-desc">Saved websites below search</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Shortcuts">
+              <input type="checkbox" id="toggle-shortcuts-section" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-regular fa-comment-dots"></i>
+                <span>Greeting</span>
+              </div>
+              <p class="setting-desc">Good Morning, Afternoon, Evening &amp; Night</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Greeting">
+              <input type="checkbox" id="toggle-greeting" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
         </div>
       </div>
     </div>
