@@ -2,6 +2,14 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html,
@@ -797,6 +805,14 @@ a,
   font-family: 'Caveat';
   src: url('../assets/fonts/Caveat.ttf') format('truetype');
   font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Amiri Quran';
+  src: url('../assets/fonts/AmiriQuran-Regular.ttf') format('truetype');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -2327,6 +2343,7 @@ html.hide-weather #weather-wrapper,
 html.hide-clock.hide-date.hide-weather .clock-wrapper,
 html.hide-search #search-form,
 html.hide-shortcuts #shortcuts-section,
+html.hide-quran #quran-verse-section,
 html.hide-greeting #bottom-left-greeting {
   display: none !important;
 }
@@ -2334,8 +2351,57 @@ html.hide-greeting #bottom-left-greeting {
 html.hide-clock #clock-date,
 html.hide-clock.hide-date #weather-wrapper,
 html.hide-clock.hide-date.hide-weather #search-form,
-html.hide-clock.hide-date.hide-weather.hide-search #shortcuts-section {
+html.hide-clock.hide-date.hide-weather.hide-search #shortcuts-section,
+html.hide-clock.hide-date.hide-weather.hide-search.hide-shortcuts #quran-verse-section {
   margin-top: 0;
+}
+
+/* Quranic Verse Display (Below Shortcuts - v3.0.0) */
+.quran-verse-section {
+  margin-top: 24px;
+  width: 100%;
+  max-width: 680px;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: auto;
+  user-select: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.quran-verse-section.fading {
+  opacity: 0;
+  transform: translateY(3px);
+}
+
+.quran-verse-text {
+  font-family: 'HT Baybars', 'HT Baybars Display', 'HT Baybars Text', 'Amiri Quran', 'Noto Kufi Arabic', serif;
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 2.05;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  margin: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.quran-verse-text:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.quran-verse-surah {
+  font-family: 'Noto Kufi Arabic', 'Amiri Quran', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.68);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  margin-top: 2px;
+  letter-spacing: 0.1px;
 }
 
 .setting-sub-divider {
@@ -2719,6 +2785,21 @@ html.hide-clock.hide-date.hide-weather.hide-search #shortcuts-section {
     max-width: 70px;
   }
 
+  /* Quranic Verse on Mobile */
+  .quran-verse-section {
+    margin-top: 18px;
+    padding: 0 8px;
+  }
+
+  .quran-verse-text {
+    font-size: clamp(1.15rem, 4.8vw, 1.45rem);
+    line-height: 1.95;
+  }
+
+  .quran-verse-surah {
+    font-size: 11px;
+  }
+
   /* Add / Edit Shortcut Modal */
   .shortcut-modal-overlay {
     padding: 16px;
@@ -2933,6 +3014,15 @@ html.hide-clock.hide-date.hide-weather.hide-search #shortcuts-section {
   .add-shortcut-card {
     width: 76px;
     height: 76px;
+  }
+
+  .quran-verse-section {
+    margin-top: 10px;
+  }
+
+  .quran-verse-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
   }
 
   .bottom-left-greeting {

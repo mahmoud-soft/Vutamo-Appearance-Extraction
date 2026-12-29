@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showWeather: true,       // true | false (Live weather widget)
     showSearch: true,        // true | false (Search bar & Lens)
     showShortcuts: true,     // true | false (Shortcuts below search)
+    showQuranVerse: true,    // true | false (Quranic verse below shortcuts)
     showGreeting: true,      // true | false (Bottom-left greeting)
     bgType: 'default',       // 'default' | 'image' | 'custom_video'
     bgName: 'Default Live Motion'
@@ -297,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { key: 'showWeather', hideClass: 'hide-weather', toggleId: 'toggle-weather' },
     { key: 'showSearch', hideClass: 'hide-search', toggleId: 'toggle-search-bar' },
     { key: 'showShortcuts', hideClass: 'hide-shortcuts', toggleId: 'toggle-shortcuts-section' },
+    { key: 'showQuranVerse', hideClass: 'hide-quran', toggleId: 'toggle-quran-verse' },
     { key: 'showGreeting', hideClass: 'hide-greeting', toggleId: 'toggle-greeting' }
   ];
 
@@ -1412,6 +1414,90 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   renderShortcuts();
+
+  // -------------------------------------------------------------
+  // Rotating Verified Quranic Verses (Below Shortcuts - v3.0.0)
+  // -------------------------------------------------------------
+  const QURAN_VERSES = [
+    { text: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', surah: 'سورة الشرح • ٥' },
+    { text: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا', surah: 'سورة الشرح • ٦' },
+    { text: 'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ', surah: 'سورة الضحى • ٥' },
+    { text: 'وَلَلْآخِرَةُ خَيْرٌ لَكَ مِنَ الْأُولَىٰ', surah: 'سورة الضحى • ٤' },
+    { text: 'مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ', surah: 'سورة الضحى • ٣' },
+    { text: 'هَلْ جَزَاءُ الْإِحْسَانِ إِلَّا الْإِحْسَانُ', surah: 'سورة الرحمن • ٦٠' },
+    { text: 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ', surah: 'سورة البقرة • ١٥٢' },
+    { text: 'وَأَنْ لَيْسَ لِلْإِنْسَانِ إِلَّا مَا سَعَىٰ', surah: 'سورة النجم • ٣٩' },
+    { text: 'وَأَنَّ سَعْيَهُ سَوْفَ يُرَىٰ', surah: 'سورة النجم • ٤٠' },
+    { text: 'وَتَوَكَّلْ عَلَى اللَّهِ ۚ وَكَفَىٰ بِاللَّهِ وَكِيلًا', surah: 'سورة الأحزاب • ٣' },
+    { text: 'إِنَّا فَتَحْنَا لَكَ فَتْحًا مُبِينًا', surah: 'سورة الفتح • ١' },
+    { text: 'وَفِي السَّمَاءِ رِزْقُكُمْ وَمَا تُوعَدُونَ', surah: 'سورة الذاريات • ٢٢' },
+    { text: 'وَاذْكُرِ اسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا', surah: 'سورة المزمل • ٨' },
+    { text: 'وَلِرَبِّكَ فَاصْبِرْ', surah: 'سورة المدثر • ٧' },
+    { text: 'فَإِذَا فَرَغْتَ فَانْصَبْ', surah: 'سورة الشرح • ٧' },
+    { text: 'وَإِلَىٰ رَبِّكَ فَارْغَبْ', surah: 'سورة الشرح • ٨' },
+    { text: 'قَالَ كَلَّا ۖ إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ', surah: 'سورة الشعراء • ٦٢' },
+    { text: 'إِنَّ اللَّهَ مَعَ الَّذِينَ اتَّقَوْا وَالَّذِينَ هُمْ مُحْسِنُونَ', surah: 'سورة النحل • ١٢٨' },
+    { text: 'وَقُلْ رَبِّ اغْفِرْ وَارْحَمْ وَأَنْتَ خَيْرُ الرَّاحِمِينَ', surah: 'سورة المؤمنون • ١١٨' },
+    { text: 'أَلَا إِنَّ أَوْلِيَاءَ اللَّهِ لَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ', surah: 'سورة يونس • ٦٢' },
+    { text: 'فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا', surah: 'سورة النصر • ٣' },
+    { text: 'اللَّهُ لَطِيفٌ بِعِبَادِهِ يَرْزُقُ مَنْ يَشَاءُ ۖ وَهُوَ الْقَوِيُّ الْعَزِيزُ', surah: 'سورة الشورى • ١٩' }
+  ];
+
+  const STORAGE_KEY_LAST_QURAN = 'vutamo_last_quran_idx';
+  const quranVerseSection = document.getElementById('quran-verse-section');
+  const quranVerseText = document.getElementById('quran-verse-text');
+  const quranVerseSurah = document.getElementById('quran-verse-surah');
+  let currentQuranIdx = -1;
+
+  function pickNextQuranIndex(excludeIdx) {
+    if (QURAN_VERSES.length <= 1) return 0;
+    let idx = Math.floor(Math.random() * QURAN_VERSES.length);
+    if (idx === excludeIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (QURAN_VERSES.length - 1))) % QURAN_VERSES.length;
+    }
+    return idx;
+  }
+
+  function renderQuranVerse(idx) {
+    const verse = QURAN_VERSES[idx];
+    if (!verse) return;
+    currentQuranIdx = idx;
+    if (quranVerseText) {
+      quranVerseText.textContent = `\uFD3F ${verse.text} \uFD3E`;
+    }
+    if (quranVerseSurah) {
+      quranVerseSurah.textContent = verse.surah;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY_LAST_QURAN, String(idx));
+    } catch (_) { }
+  }
+
+  function initQuranVerse() {
+    if (!quranVerseText) return;
+    let lastIdx = -1;
+    try {
+      const saved = parseInt(localStorage.getItem(STORAGE_KEY_LAST_QURAN), 10);
+      if (!Number.isNaN(saved)) lastIdx = saved;
+    } catch (_) { }
+    renderQuranVerse(pickNextQuranIndex(lastIdx));
+
+    if (quranVerseText) {
+      quranVerseText.addEventListener('click', () => {
+        if (!quranVerseSection) {
+          renderQuranVerse(pickNextQuranIndex(currentQuranIdx));
+          return;
+        }
+        quranVerseSection.classList.add('fading');
+        setTimeout(() => {
+          renderQuranVerse(pickNextQuranIndex(currentQuranIdx));
+          quranVerseSection.classList.remove('fading');
+        }, 200);
+      });
+    }
+  }
+
+  initQuranVerse();
 
   // -------------------------------------------------------------
   // Weather Display with City Detection & Caching (Icon Based)

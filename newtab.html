@@ -397,6 +397,12 @@
     <div class="shortcuts-section" id="shortcuts-section">
       <div class="shortcuts-grid" id="shortcuts-grid"></div>
     </div>
+
+    <!-- Quranic Verse Section (Below Shortcuts - v3.0.0) -->
+    <div class="quran-verse-section" id="quran-verse-section" dir="rtl" lang="ar">
+      <p class="quran-verse-text" id="quran-verse-text" title="Click for another verse"></p>
+      <span class="quran-verse-surah" id="quran-verse-surah"></span>
+    </div>
   </main>
 
   <!-- Add / Edit Shortcut Modal -->
@@ -660,6 +666,22 @@
             </div>
             <label class="vutamo-switch" aria-label="Toggle Shortcuts">
               <input type="checkbox" id="toggle-shortcuts-section" checked>
+              <span class="vutamo-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-sub-divider"></div>
+
+          <div class="setting-row visibility-row">
+            <div class="setting-info">
+              <div class="setting-label">
+                <i class="fa-solid fa-book-quran"></i>
+                <span>Quranic Verse</span>
+              </div>
+              <p class="setting-desc">Rotating Quranic verse below shortcuts</p>
+            </div>
+            <label class="vutamo-switch" aria-label="Toggle Quranic Verse">
+              <input type="checkbox" id="toggle-quran-verse" checked>
               <span class="vutamo-slider"></span>
             </label>
           </div>

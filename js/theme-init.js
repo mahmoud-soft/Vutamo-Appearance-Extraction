@@ -18,6 +18,7 @@
         if (s.showWeather === false) root.classList.add('hide-weather');
         if (s.showSearch === false) root.classList.add('hide-search');
         if (s.showShortcuts === false) root.classList.add('hide-shortcuts');
+        if (s.showQuranVerse === false) root.classList.add('hide-quran');
         if (s.showGreeting === false) root.classList.add('hide-greeting');
       }
     }
